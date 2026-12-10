@@ -24,7 +24,7 @@ and Tailwind CSS. Keep project content and public assets in the repository.
 
 ## Development checks
 
-- Use Node.js 22 LTS and install locked dependencies with `npm ci`.
+- Use Node.js `>=22.13.0 <23` and install locked dependencies with `npm ci`.
 - Start the local app with `npm run dev`.
 - Before handing off a code change, run `npm run lint`,
   `npm run typecheck`, and `npm run build`. For user-facing changes,
