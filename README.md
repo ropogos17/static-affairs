@@ -11,7 +11,8 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) to view the placeholder page.
+Open [localhost:3000](http://localhost:3000) to load the English homepage, or
+[localhost:3000/de](http://localhost:3000/de) for German.
 
 ## Verification
 
@@ -19,7 +20,13 @@ Open [localhost:3000](http://localhost:3000) to view the placeholder page.
 npm run lint
 npm run typecheck
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
+
+The Chromium smoke suite starts the production build on `127.0.0.1:3100`.
+On Linux, use `npx playwright install --with-deps chromium` to install browser
+system dependencies as well.
 
 Run `npm start` after building to serve the production build locally.
 
@@ -32,12 +39,14 @@ configuration and its plugins support ESLint 10.
 
 GitHub Actions runs on pull requests and pushes to `main`. The CI job runs on
 Ubuntu and reads the Node.js version range from `package.json`. It caches npm
-downloads using `package-lock.json` and runs `npm ci` followed by the
-verification commands above.
+downloads using `package-lock.json`, runs `npm ci` and the lint, typecheck,
+and build checks, then installs Chromium with its system dependencies and
+runs the smoke suite.
 
 ## Project layout
 
 - `src/app/` contains App Router files and global styles.
 - `src/components/` is reserved for shared UI, page sections, and component helpers.
-- `content/projects/` and `messages/` are reserved for project entries and translations.
+- `messages/` contains the English and German translation dictionaries.
+- `content/projects/` is reserved for project entries.
 - `public/cv/` and `public/projects/` are reserved for public assets.
