@@ -4,12 +4,21 @@ import de from "../../../messages/de.json";
 import en from "../../../messages/en.json";
 
 export const locales = ["en", "de"] as const;
-type Locale = (typeof locales)[number];
+export type Locale = (typeof locales)[number];
 
 type Dictionary = {
   languageName: string;
   languageNavigationLabel: string;
+  sectionNavigationLabel: string;
+  menuLabel: string;
+  skipLinkLabel: string;
   homeDescription: string;
+  services: {
+    title: string;
+    items: { title: string; description: string }[];
+  };
+  about: { title: string; description: string };
+  contact: { title: string; description: string };
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { en, de };

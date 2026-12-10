@@ -1,5 +1,33 @@
 {
   "languageName": "English",
   "languageNavigationLabel": "Language",
-  "homeDescription": "Independent software development"
+  "sectionNavigationLabel": "Main navigation",
+  "menuLabel": "Menu",
+  "skipLinkLabel": "Skip to main content",
+  "homeDescription": "Independent software development",
+  "services": {
+    "title": "Services",
+    "items": [
+      {
+        "title": "Web Development",
+        "description": "Business websites, custom web applications and dashboards."
+      },
+      {
+        "title": "AI & Automation",
+        "description": "Workflow automation, document processing and LLM integrations."
+      },
+      {
+        "title": "Backend & Integrations",
+        "description": "Backend services, APIs and connections between existing systems."
+      }
+    ]
+  },
+  "about": {
+    "title": "About",
+    "description": "I work independently as a freelance software developer."
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "Contact details will be added here. For a project inquiry, please include your name, email address and a short project description."
+  }
 }

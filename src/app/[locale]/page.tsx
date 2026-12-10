@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { dictionaries, getLocale, locales } from "./dictionaries";
+import { dictionaries, getLocale } from "./dictionaries";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { homeDescription } = dictionaries[await getLocale()];
@@ -11,34 +11,50 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const locale = await getLocale();
-  const { homeDescription, languageNavigationLabel } = dictionaries[locale];
+  const { homeDescription, services, about, contact } = dictionaries[await getLocale()];
 
   return (
-    <div className="px-[clamp(20px,4vw,24px)] py-12 lg:px-12 lg:py-16 xl:px-16">
-      <div className="mx-auto max-w-[1200px] wrap-anywhere">
-        <nav aria-label={languageNavigationLabel}>
-          <ul className="flex flex-wrap gap-2 -ms-[8px]">
-            {locales.map((language) => (
-              <li key={language}>
-                <a
-                  href={`/${language}`}
-                  hrefLang={language}
-                  lang={language}
-                  aria-current={language === locale ? "page" : undefined}
-                  className="inline-flex min-h-11 min-w-11 items-center px-[8px] aria-[current=page]:font-semibold"
-                >
-                  {dictionaries[language].languageName}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <main className="mt-14 lg:mt-24">
-          <h1>Static Affairs</h1>
-          <p className="mt-4 max-w-prose text-lg/relaxed hyphens-auto">{homeDescription}</p>
-        </main>
+    <div className="page-container wrap-anywhere [&:lang(de)]:hyphens-auto">
+      <div className="py-[56px] lg:py-[96px]">
+        <h1>Static Affairs</h1>
+        <p className="mt-4 max-w-prose text-lg/relaxed text-muted-foreground hyphens-auto">
+          {homeDescription}
+        </p>
       </div>
+      <section
+        id="services"
+        aria-labelledby="services-title"
+        tabIndex={-1}
+        className="scroll-mt-4 border-t border-border-subtle py-14 lg:py-24"
+      >
+        <h2 id="services-title">{services.title}</h2>
+        <ul className="mt-8 grid gap-8 md:grid-cols-3">
+          {services.items.map(({ title, description }) => (
+            <li key={title}>
+              <h3>{title}</h3>
+              <p className="mt-2 max-w-prose text-muted-foreground">{description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section
+        id="about"
+        aria-labelledby="about-title"
+        tabIndex={-1}
+        className="scroll-mt-4 border-t border-border-subtle py-14 lg:py-24"
+      >
+        <h2 id="about-title">{about.title}</h2>
+        <p className="mt-4 max-w-prose">{about.description}</p>
+      </section>
+      <section
+        id="contact"
+        aria-labelledby="contact-title"
+        tabIndex={-1}
+        className="scroll-mt-4 border-t border-border-subtle py-14 lg:py-24"
+      >
+        <h2 id="contact-title">{contact.title}</h2>
+        <p className="mt-4 max-w-prose">{contact.description}</p>
+      </section>
     </div>
   );
 }
