@@ -3,6 +3,11 @@
 Static Affairs is a single Next.js App Router application using TypeScript
 and Tailwind CSS. Keep project content and public assets in the repository.
 
+## Product context
+
+Read [docs/PRODUCT.md](docs/PRODUCT.md) before starting product-related work.
+Treat proposed scope and open decisions as pending owner approval.
+
 ## Where changes belong
 
 - Put routes and layouts in `src/app/` and route handlers in `src/app/api/`.
