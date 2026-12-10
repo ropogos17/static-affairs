@@ -8,6 +8,11 @@ and Tailwind CSS. Keep project content and public assets in the repository.
 Read [docs/PRODUCT.md](docs/PRODUCT.md) before starting product-related work.
 Treat proposed scope and open decisions as pending owner approval.
 
+## Design context
+
+Read [docs/DESIGN.md](docs/DESIGN.md) before starting UI, visual design or
+interaction work. Treat open design decisions as pending owner approval.
+
 ## Where changes belong
 
 - Put routes and layouts in `src/app/` and route handlers in `src/app/api/`.
