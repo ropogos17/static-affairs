@@ -5,22 +5,30 @@
   "menuLabel": "Menü",
   "skipLinkLabel": "Zum Hauptinhalt springen",
   "homeDescription": "Freiberufliche Softwareentwicklung",
+  "hero": {
+    "eyebrow": "Freiberuflicher Softwareentwickler · München",
+    "title": "Webanwendungen, Automatisierung und Schnittstellen.",
+    "description": "Ich entwickle Websites und interne Anwendungen, automatisiere wiederkehrende Aufgaben und verbinde bestehende Systeme. Vom ersten Gespräch bis zur Umsetzung arbeiten Sie direkt mit mir zusammen.",
+    "contactLink": "Projekt besprechen",
+    "servicesLink": "Leistungen entdecken"
+  },
   "services": {
     "title": "Leistungen",
-    "items": [
-      {
+    "heading": "Wobei ich Sie unterstützen kann.",
+    "items": {
+      "web": {
         "title": "Webentwicklung",
-        "description": "Unternehmenswebsites, individuelle Webanwendungen und Dashboards."
+        "description": "Geben Sie Ihrem Unternehmen einen klaren Webauftritt oder erleichtern Sie Ihrem Team den Alltag mit einer individuellen Webanwendung."
       },
-      {
+      "automation": {
         "title": "KI & Automatisierung",
-        "description": "Automatisierung von Arbeitsabläufen, Dokumentenverarbeitung und LLM-Integration."
+        "description": "Automatisieren Sie wiederkehrende Aufgaben wie das Sortieren von Anfragen oder das Auslesen von Dokumenten. Wo es sinnvoll ist, setze ich KI ein."
       },
-      {
+      "backend": {
         "title": "Backend & Integrationen",
-        "description": "Backend-Dienste, Schnittstellen und die Anbindung bestehender Systeme."
+        "description": "Verbinden Sie bestehende Anwendungen mit Schnittstellen und Backend-Diensten, damit Daten ohne doppelte Eingabe dort ankommen, wo sie gebraucht werden."
       }
-    ]
+    }
   },
   "about": {
     "title": "Über mich",
@@ -28,6 +36,6 @@
   },
   "contact": {
     "title": "Kontakt",
-    "description": "Die Kontaktdaten werden hier ergänzt. Bitte gib bei einer Projektanfrage deinen Namen, deine E-Mail-Adresse und eine kurze Projektbeschreibung an."
+    "description": "Die Kontaktdaten werden hier ergänzt. Bitte geben Sie bei einer Projektanfrage Ihren Namen, Ihre E-Mail-Adresse und eine kurze Projektbeschreibung an."
   }
 }

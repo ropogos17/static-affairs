@@ -50,6 +50,10 @@ test("the root redirects to English regardless of the browser language", async (
 for (const {
   locale,
   description,
+  heroEyebrow,
+  heroTitle,
+  heroDescription,
+  serviceTitles,
   navigationName,
   menuLabel,
   sectionNavigationName,
@@ -60,6 +64,10 @@ for (const {
   {
     locale: "en",
     description: "Independent software development",
+    heroEyebrow: "Independent Software Developer · Munich",
+    heroTitle: "Web applications, automation and integrations.",
+    heroDescription: "I develop websites and internal tools, automate recurring tasks and connect existing systems. You work directly with me, from the first conversation to implementation.",
+    serviceTitles: ["Web Development", "AI & Automation", "Backend & Integrations"],
     navigationName: "Language",
     menuLabel: "Menu",
     sectionNavigationName: "Main navigation",
@@ -70,6 +78,10 @@ for (const {
   {
     locale: "de",
     description: "Freiberufliche Softwareentwicklung",
+    heroEyebrow: "Freiberuflicher Softwareentwickler · München",
+    heroTitle: "Webanwendungen, Automatisierung und Schnittstellen.",
+    heroDescription: "Ich entwickle Websites und interne Anwendungen, automatisiere wiederkehrende Aufgaben und verbinde bestehende Systeme. Vom ersten Gespräch bis zur Umsetzung arbeiten Sie direkt mit mir zusammen.",
+    serviceTitles: ["Webentwicklung", "KI & Automatisierung", "Backend & Integrationen"],
     navigationName: "Sprache",
     menuLabel: "Menü",
     sectionNavigationName: "Hauptnavigation",
@@ -83,8 +95,11 @@ for (const {
 
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(page.getByRole("heading", { name: "Static Affairs", level: 1 })).toBeVisible();
-    await expect(page.getByRole("main").getByText(description)).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(main.getByText(heroEyebrow, { exact: true })).toBeVisible();
+    await expect(main.getByRole("heading", { name: heroTitle, level: 1 })).toBeVisible();
+    await expect(main.getByText(heroDescription, { exact: true })).toBeVisible();
+    await expect(main.getByRole("heading", { level: 3 })).toHaveText(serviceTitles);
     await expect(page).toHaveTitle(`Static Affairs | ${description}`);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",
@@ -104,7 +119,7 @@ for (const {
       const menu = page.getByRole("button", { name: menuLabel, exact: true });
       const text = [
         page.getByRole("banner").getByRole("link", { name: "Static Affairs", exact: true }),
-        ...(await page.getByRole("main").locator("h1, h2, h3, p").all()),
+        ...(await page.getByRole("main").locator("h1, h2, h3, p, a").all()),
         navigation.getByRole("link", { name: "English", exact: true }),
         navigation.getByRole("link", { name: "Deutsch", exact: true }),
       ];
@@ -164,7 +179,7 @@ test("an unsupported locale returns HTTP 404", async ({ page }) => {
   await expect(page).toHaveURL("/fr");
 });
 
-test("the typography uses same-origin Geist Sans and loads Geist Mono on demand", async ({
+test("the typography uses same-origin Geist Sans and Geist Mono without preloading Mono", async ({
   page,
 }) => {
   const fontURLs: string[] = [];
@@ -175,7 +190,6 @@ test("the typography uses same-origin Geist Sans and loads Geist Mono on demand"
   await page.goto("/en");
   await page.evaluate(() => document.fonts.ready);
   expect(fontURLs).toHaveLength(1);
-
   const loadedFamilies = await page.evaluate(async () => {
     const heading = document.querySelector("h1")!;
     const code = document.createElement("code");
@@ -201,6 +215,10 @@ test("the typography uses same-origin Geist Sans and loads Geist Mono on demand"
     expect.stringMatching(/^GeistMono\b|^GeistMono_/i),
   ]);
   expect(fontURLs).toHaveLength(2);
+  const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll(
+    (links) => links.map((link) => (link as HTMLLinkElement).href),
+  );
+  expect(preloads).toEqual([fontURLs[0]]);
   for (const url of fontURLs.map((value) => new URL(value))) {
     expect(url.origin).toBe(new URL(page.url()).origin);
     expect(url.pathname).toMatch(/\.woff2$/);

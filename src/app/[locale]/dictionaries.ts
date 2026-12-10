@@ -6,16 +6,24 @@ import en from "../../../messages/en.json";
 export const locales = ["en", "de"] as const;
 export type Locale = (typeof locales)[number];
 
-type Dictionary = {
+export type Dictionary = {
   languageName: string;
   languageNavigationLabel: string;
   sectionNavigationLabel: string;
   menuLabel: string;
   skipLinkLabel: string;
   homeDescription: string;
+  hero: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    contactLink: string;
+    servicesLink: string;
+  };
   services: {
     title: string;
-    items: { title: string; description: string }[];
+    heading: string;
+    items: Record<"web" | "automation" | "backend", { title: string; description: string }>;
   };
   about: { title: string; description: string };
   contact: { title: string; description: string };
