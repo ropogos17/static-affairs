@@ -1,0 +1,172 @@
+import { expect, test, type Locator } from "@playwright/test";
+
+async function expectUnclippedText(locator: Locator) {
+  await expect(locator).toBeVisible();
+  const clipping = await locator.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const lines = Array.from(range.getClientRects());
+    if (lines.length === 0) return "No rendered text";
+
+    // Measure the text against the padding box of each clipping container.
+    // Allow one CSS pixel for the rounding of client dimensions.
+    for (let box: Element | null = element; box; box = box.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(box);
+      if (overflowX === "visible" && overflowY === "visible") continue;
+
+      const bounds = box.getBoundingClientRect();
+      const left = bounds.left + box.clientLeft;
+      const top = bounds.top + box.clientTop;
+      const right = left + box.clientWidth;
+      const bottom = top + box.clientHeight;
+
+      for (const line of lines) {
+        if (overflowX !== "visible" && (line.left < left - 1 || line.right > right + 1)) {
+          return `Horizontal clipping by <${box.localName}>`;
+        }
+        if (overflowY !== "visible" && (line.top < top - 1 || line.bottom > bottom + 1)) {
+          return `Vertical clipping by <${box.localName}>`;
+        }
+      }
+    }
+
+    return null;
+  });
+  expect(clipping, `Text should be unclipped in ${locator}`).toBeNull();
+}
+
+test("the root redirects to English regardless of the browser language", async ({
+  request,
+}) => {
+  const response = await request.get("/", {
+    headers: { "Accept-Language": "de" },
+    maxRedirects: 0,
+  });
+
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toBe("/en");
+});
+
+for (const { locale, description, navigationName, alternateLocale, alternateLanguage } of [
+  {
+    locale: "en",
+    description: "Independent software development",
+    navigationName: "Language",
+    alternateLocale: "de",
+    alternateLanguage: "Deutsch",
+  },
+  {
+    locale: "de",
+    description: "Freiberufliche Softwareentwicklung",
+    navigationName: "Sprache",
+    alternateLocale: "en",
+    alternateLanguage: "English",
+  },
+]) {
+  test(`/${locale} renders localized content and metadata`, async ({ page }) => {
+    const response = await page.goto(`/${locale}`);
+
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(page.getByRole("heading", { name: "Static Affairs", level: 1 })).toBeVisible();
+    await expect(page.getByRole("main").getByText(description)).toBeVisible();
+    await expect(page).toHaveTitle(`Static Affairs | ${description}`);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      description,
+    );
+  });
+
+  for (const width of [320, 390]) {
+    test(`/${locale} keeps enlarged text and language links usable at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 720 });
+      await page.goto(`/${locale}`);
+
+      const navigation = page.getByRole("navigation", { name: navigationName });
+      const text = [
+        page.getByRole("heading", { name: "Static Affairs", level: 1 }),
+        page.getByRole("main").getByText(description, { exact: true }),
+        navigation.getByRole("link", { name: "English", exact: true }),
+        navigation.getByRole("link", { name: "Deutsch", exact: true }),
+      ];
+
+      for (const [label, css] of [
+        ["200% text enlargement", "html { font-size: 200% !important; }"],
+        [
+          "200% text enlargement with text-spacing overrides",
+          `
+            body * {
+              line-height: 1.5 !important;
+              letter-spacing: 0.12em !important;
+              word-spacing: 0.16em !important;
+            }
+            p { margin-block-end: 2em !important; }
+          `,
+        ],
+      ]) {
+        await test.step(label, async () => {
+          await page.addStyleTag({ content: css });
+          const horizontalOverflow = await page.locator("html").evaluate(
+            (root) => root.scrollWidth - root.clientWidth,
+          );
+          expect(horizontalOverflow).toBe(0);
+
+          for (const locator of text) {
+            await expectUnclippedText(locator);
+          }
+        });
+      }
+
+      await navigation.getByRole("link", { name: alternateLanguage }).click();
+      await expect(page).toHaveURL(`/${alternateLocale}`);
+      await expect(page.locator("html")).toHaveAttribute("lang", alternateLocale);
+    });
+  }
+}
+
+test("an unsupported locale returns HTTP 404", async ({ page }) => {
+  const response = await page.goto("/fr");
+
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveURL("/fr");
+});
+
+test.describe("language switching without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the language links work in both directions with the keyboard", async ({ page }) => {
+    await page.goto("/en");
+
+    const englishNavigation = page.getByRole("navigation", { name: "Language" });
+    const englishLink = englishNavigation.getByRole("link", { name: "English" });
+    const germanLink = englishNavigation.getByRole("link", { name: "Deutsch" });
+    await expect(englishLink).toHaveAttribute("aria-current", "page");
+    await expect(germanLink).toHaveAttribute("lang", "de");
+    await expect(germanLink).toHaveAttribute("hreflang", "de");
+
+    await page.keyboard.press("Tab");
+    await expect(englishLink).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(germanLink).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/de");
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
+
+    const germanNavigation = page.getByRole("navigation", { name: "Sprache" });
+    const returnLink = germanNavigation.getByRole("link", { name: "English" });
+    await expect(germanNavigation.getByRole("link", { name: "Deutsch" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(returnLink).toHaveAttribute("lang", "en");
+    await expect(returnLink).toHaveAttribute("hreflang", "en");
+
+    await page.keyboard.press("Tab");
+    await expect(returnLink).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+});

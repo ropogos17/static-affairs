@@ -2,6 +2,8 @@
 /.next/
 /out/
 /cache/
+/test-results/
+/playwright-report/
 /next-env.d.ts
 *.tsbuildinfo
 
