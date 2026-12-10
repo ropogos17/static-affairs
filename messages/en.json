@@ -5,22 +5,30 @@
   "menuLabel": "Menu",
   "skipLinkLabel": "Skip to main content",
   "homeDescription": "Independent software development",
+  "hero": {
+    "eyebrow": "Independent Software Developer · Munich",
+    "title": "Web applications, automation and integrations.",
+    "description": "I develop websites and internal tools, automate recurring tasks and connect existing systems. You work directly with me, from the first conversation to implementation.",
+    "contactLink": "Discuss your project",
+    "servicesLink": "Explore services"
+  },
   "services": {
     "title": "Services",
-    "items": [
-      {
+    "heading": "What I can help you with.",
+    "items": {
+      "web": {
         "title": "Web Development",
-        "description": "Business websites, custom web applications and dashboards."
+        "description": "Give your business a clear home online or equip your team with a web application built around its daily work."
       },
-      {
+      "automation": {
         "title": "AI & Automation",
-        "description": "Workflow automation, document processing and LLM integrations."
+        "description": "Reduce repetitive work by automating tasks like sorting requests or extracting document data. I use AI where it helps."
       },
-      {
+      "backend": {
         "title": "Backend & Integrations",
-        "description": "Backend services, APIs and connections between existing systems."
+        "description": "Connect existing tools and build backend services so data reaches the right systems without duplicate entry."
       }
-    ]
+    }
   },
   "about": {
     "title": "About",

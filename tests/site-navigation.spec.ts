@@ -17,7 +17,7 @@ test.describe("mobile section links without JavaScript", () => {
     const navigation = page.getByRole("navigation", { name: "Hauptnavigation" });
     await navigation.getByRole("link", { name: "Leistungen" }).click();
     await expect(page).toHaveURL("/de#services");
-    await expect(page.getByRole("heading", { name: "Leistungen", level: 2 })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "Wobei ich Sie unterstützen kann.", level: 2 })).toBeInViewport();
   });
 });
 
@@ -28,6 +28,7 @@ for (const {
   skipLabel,
   languageLabel,
   sections,
+  heroLinks,
   otherLocale,
   otherLanguage,
 } of [
@@ -38,6 +39,7 @@ for (const {
     skipLabel: "Skip to main content",
     languageLabel: "Language",
     sections: ["Services", "About", "Contact"],
+    heroLinks: ["Discuss your project", "Explore services"],
     otherLocale: "de",
     otherLanguage: "Deutsch",
   },
@@ -48,6 +50,7 @@ for (const {
     skipLabel: "Zum Hauptinhalt springen",
     languageLabel: "Sprache",
     sections: ["Leistungen", "Über mich", "Kontakt"],
+    heroLinks: ["Projekt besprechen", "Leistungen entdecken"],
     otherLocale: "en",
     otherLanguage: "English",
   },
@@ -84,14 +87,7 @@ for (const {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/${locale}`);
 
-    // Give forward Tab a destination even though the homepage sections have no actions yet.
-    await page.getByRole("main").evaluate((main) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "After header";
-      main.prepend(button);
-    });
-    const afterHeader = page.getByRole("button", { name: "After header", exact: true });
+    const afterHeader = page.getByRole("main").getByRole("link", { name: heroLinks[0], exact: true });
     const toggle = page.getByRole("button", { name: menuLabel, exact: true });
     const navigation = page.getByRole("navigation", { name: navigationLabel });
     const panel = page.locator("#mobile-navigation");
@@ -164,6 +160,32 @@ for (const {
     const destination = page.getByRole("region", { name: sections[0], exact: true });
     await expectVisibleFocus(destination);
     await expect(destination.getByRole("heading", { level: 2 })).toBeInViewport();
+  });
+
+  test(`/${locale} hero actions reach the existing sections by keyboard`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const main = page.getByRole("main");
+    for (const [index, hash, section] of [
+      [0, "contact", sections[2]],
+      [1, "services", sections[0]],
+    ] as const) {
+      await page.goto(`/${locale}`);
+      await page.keyboard.press("Tab");
+      await expectVisibleFocus(page.getByRole("link", { name: skipLabel, exact: true }));
+      await page.keyboard.press("Enter");
+      await expect(main).toBeFocused();
+      for (const label of heroLinks.slice(0, index + 1)) {
+        await page.keyboard.press("Tab");
+        await expectVisibleFocus(main.getByRole("link", { name: label, exact: true }));
+      }
+      const action = main.getByRole("link", { name: heroLinks[index], exact: true });
+      await expect(action).toHaveAttribute("href", `#${hash}`);
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(`/${locale}#${hash}`);
+      const destination = main.getByRole("region", { name: section, exact: true });
+      await expectVisibleFocus(destination);
+      await expect(destination.getByRole("heading", { level: 2 })).toBeInViewport();
+    }
   });
 
   test(`/${locale} hands off keyboard focus in both directions at the navigation breakpoint`, async ({ page }) => {
