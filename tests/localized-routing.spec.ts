@@ -154,8 +154,10 @@ test("the typography uses same-origin Geist Sans and loads Geist Mono on demand"
     return Promise.all(
       [heading, code].map(async (element) => {
         const { fontFamily, fontWeight, fontSize } = getComputedStyle(element);
-        const primary = fontFamily.split(",")[0].replaceAll(/['"]/g, "").trim();
-        const faces = await document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`);
+        const [primaryFamily] = fontFamily.split(",");
+        const primary = primaryFamily.replaceAll(/['"]/g, "").trim();
+        // Loading the full stack also requires the optional local Arial fallback.
+        const faces = await document.fonts.load(`${fontWeight} ${fontSize} ${primaryFamily}`);
         return faces.some((face) => face.family === primary && face.status === "loaded")
           ? primary
           : null;
