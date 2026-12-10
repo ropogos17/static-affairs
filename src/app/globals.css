@@ -1,8 +1,99 @@
 @import "tailwindcss";
 
-@theme {
+@theme static {
   --color-background: #f9fbfc;
   --color-foreground: #16232b;
   --color-primary: #2f6f77;
+  --color-primary-foreground: #ffffff;
   --color-primary-hover: #255e66;
+  --color-surface-tint: #dceaec;
+  --color-accent: #5c8599;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f6f7;
+  --color-muted-foreground: #5c6b73;
+  --color-border-subtle: #c9d7db;
+  --color-border-muted: #869da4;
+  --color-border-control: var(--color-muted-foreground);
+  --color-focus-ring: var(--color-primary);
+  --color-success: #16803d;
+  --color-destructive: #b42318;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --text-technical: 0.8125rem;
+  --text-technical--line-height: 1.5;
+}
+
+@layer base {
+  html {
+    @apply font-sans;
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  h1 {
+    font-size: 2.375rem;
+
+    @media (width < 22rem) {
+      font-size: 2.125rem;
+    }
+
+    @variant lg {
+      font-size: 3.5rem;
+    }
+  }
+
+  h2 {
+    font-size: 1.75rem;
+
+    @variant lg {
+      font-size: 2.25rem;
+    }
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    @apply font-mono;
+  }
+
+  a:any-link {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color 150ms ease;
+    }
+  }
+
+  a:any-link:hover,
+  a:any-link:active {
+    color: var(--color-primary-hover);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
 }
