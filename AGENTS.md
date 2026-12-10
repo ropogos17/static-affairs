@@ -13,6 +13,11 @@ Treat proposed scope and open decisions as pending owner approval.
 Read [docs/DESIGN.md](docs/DESIGN.md) before starting UI, visual design or
 interaction work. Treat open design decisions as pending owner approval.
 
+## Architecture context
+
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before making architectural
+changes or dependency decisions.
+
 ## Where changes belong
 
 - Put routes and layouts in `src/app/` and route handlers in `src/app/api/`.
