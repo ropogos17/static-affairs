@@ -66,7 +66,7 @@ The homepage section order and exact public copy are design/content decisions, n
 
 Launch in English and German. English is the default, and the root URL (`/`) redirects to `/en`. Hungarian is a future extension.
 
-Both launch languages should provide equivalent core content and localized metadata. Offer language navigation for published locales. Preserve the current page when switching languages if a translation exists. If a case study lacks a translation, keep the original accessible and show a clear notice indicating its language.
+Both launch languages should provide equivalent core content and localized metadata. Offer language navigation for published locales. Preserve the current page when switching languages if a translation exists. If a case study lacks a translation, retain the requested locale’s navigation and show the original article with a localized language notice.
 
 ## 7. MVP scope
 
@@ -101,7 +101,7 @@ Both launch languages should provide equivalent core content and localized metad
 - All three service areas are represented in clear, truthful language.
 - The direct email link works on mobile and desktop. If booking is enabled, verify the booking CTA on both and test the flow end to end with the chosen provider without making unintended appointments. For an email-only launch, the consultation CTA leads to email.
 - Each enabled contact path requests the visitor’s name, email address and a short project description.
-- English and German have complete core content, correct page language, working navigation and localized metadata. The root redirects to `/en`, and any case study without a translation remains accessible in its original language with a clear notice.
+- English and German have complete core content, correct page language, working navigation and localized metadata. The root redirects to `/en`. Untranslated case studies retain the requested locale’s navigation, display a localized language notice and identify the original article language programmatically.
 - Published projects and claims are accurate, with context and personal contribution clearly described. Verify references and links and remove generic placeholders. Hide Selected Work if no approved projects are available.
 - Key pages are usable on narrow and desktop viewports and by keyboard; accessibility and performance have been evaluated and material issues resolved or documented.
 - Lint, typecheck, production build and relevant automated tests pass; hosted CI is verified for the release.
