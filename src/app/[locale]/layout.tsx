@@ -1,5 +1,24 @@
+import localFont from "next/font/local";
 import { getLocale, locales } from "./dictionaries";
 import "../globals.css";
+
+const geistSans = localFont({
+  src: "../fonts/Geist-Variable.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-geist-sans",
+  fallback: ["system-ui", "sans-serif"],
+});
+
+const geistMono = localFont({
+  src: "../fonts/GeistMono-Variable.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-geist-mono",
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "monospace"],
+  preload: false,
+});
 
 export const dynamicParams = false;
 
@@ -11,8 +30,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   const locale = await getLocale();
 
   return (
-    <html lang={locale}>
-      <body className="bg-background text-foreground">{children}</body>
+    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

@@ -15,28 +15,30 @@ export default async function Home() {
   const { homeDescription, languageNavigationLabel } = dictionaries[locale];
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12 sm:px-12 sm:py-16">
-      <nav aria-label={languageNavigationLabel}>
-        <ul className="flex flex-wrap gap-2">
-          {locales.map((language) => (
-            <li key={language}>
-              <a
-                href={`/${language}`}
-                hrefLang={language}
-                lang={language}
-                aria-current={language === locale ? "page" : undefined}
-                className="inline-flex min-h-11 items-center px-3 text-primary underline hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:font-semibold"
-              >
-                {dictionaries[language].languageName}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <main className="mt-8 wrap-anywhere">
-        <h1 className="text-3xl font-semibold">Static Affairs</h1>
-        <p className="mt-3 text-lg leading-relaxed">{homeDescription}</p>
-      </main>
+    <div className="px-[clamp(20px,4vw,24px)] py-12 lg:px-12 lg:py-16 xl:px-16">
+      <div className="mx-auto max-w-[1200px] wrap-anywhere">
+        <nav aria-label={languageNavigationLabel}>
+          <ul className="flex flex-wrap gap-2 -ms-[8px]">
+            {locales.map((language) => (
+              <li key={language}>
+                <a
+                  href={`/${language}`}
+                  hrefLang={language}
+                  lang={language}
+                  aria-current={language === locale ? "page" : undefined}
+                  className="inline-flex min-h-11 min-w-11 items-center px-[8px] aria-[current=page]:font-semibold"
+                >
+                  {dictionaries[language].languageName}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <main className="mt-14 lg:mt-24">
+          <h1>Static Affairs</h1>
+          <p className="mt-4 max-w-prose text-lg/relaxed hyphens-auto">{homeDescription}</p>
+        </main>
+      </div>
     </div>
   );
 }

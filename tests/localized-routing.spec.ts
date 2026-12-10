@@ -133,6 +133,49 @@ test("an unsupported locale returns HTTP 404", async ({ page }) => {
   await expect(page).toHaveURL("/fr");
 });
 
+test("the typography uses same-origin Geist Sans and loads Geist Mono on demand", async ({
+  page,
+}) => {
+  const fontURLs: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "font") fontURLs.push(request.url());
+  });
+
+  await page.goto("/en");
+  await page.evaluate(() => document.fonts.ready);
+  expect(fontURLs).toHaveLength(1);
+
+  const loadedFamilies = await page.evaluate(async () => {
+    const heading = document.querySelector("h1")!;
+    const code = document.createElement("code");
+    code.textContent = "const café = 'größer';";
+    document.querySelector("main")!.append(code);
+
+    return Promise.all(
+      [heading, code].map(async (element) => {
+        const { fontFamily, fontWeight, fontSize } = getComputedStyle(element);
+        const [primaryFamily] = fontFamily.split(",");
+        const primary = primaryFamily.replaceAll(/['"]/g, "").trim();
+        // Loading the full stack also requires the optional local Arial fallback.
+        const faces = await document.fonts.load(`${fontWeight} ${fontSize} ${primaryFamily}`);
+        return faces.some((face) => face.family === primary && face.status === "loaded")
+          ? primary
+          : null;
+      }),
+    );
+  });
+
+  expect(loadedFamilies).toEqual([
+    expect.stringMatching(/^GeistSans\b|^GeistSans_/i),
+    expect.stringMatching(/^GeistMono\b|^GeistMono_/i),
+  ]);
+  expect(fontURLs).toHaveLength(2);
+  for (const url of fontURLs.map((value) => new URL(value))) {
+    expect(url.origin).toBe(new URL(page.url()).origin);
+    expect(url.pathname).toMatch(/\.woff2$/);
+  }
+});
+
 test.describe("language switching without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -148,6 +191,10 @@ test.describe("language switching without JavaScript", () => {
 
     await page.keyboard.press("Tab");
     await expect(englishLink).toBeFocused();
+    await expect(englishLink).toHaveCSS("outline-style", "solid");
+    await expect(englishLink).toHaveCSS("outline-width", "2px");
+    await expect(englishLink).toHaveCSS("outline-offset", "3px");
+    await expect(englishLink).toHaveCSS("outline-color", "rgb(47, 111, 119)");
     await page.keyboard.press("Tab");
     await expect(germanLink).toBeFocused();
     await page.keyboard.press("Enter");
