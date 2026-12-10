@@ -26,6 +26,21 @@
   --text-technical--line-height: 1.5;
 }
 
+@utility page-container {
+  margin-inline: auto;
+  box-sizing: content-box;
+  max-inline-size: 1200px;
+  padding-inline: clamp(20px, 4vw, 24px);
+
+  @variant lg {
+    padding-inline: 48px;
+  }
+
+  @variant xl {
+    padding-inline: 64px;
+  }
+}
+
 @layer base {
   html {
     @apply font-sans;

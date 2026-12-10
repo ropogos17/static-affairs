@@ -47,11 +47,23 @@ test("the root redirects to English regardless of the browser language", async (
   expect(response.headers().location).toBe("/en");
 });
 
-for (const { locale, description, navigationName, alternateLocale, alternateLanguage } of [
+for (const {
+  locale,
+  description,
+  navigationName,
+  menuLabel,
+  sectionNavigationName,
+  sectionNames,
+  alternateLocale,
+  alternateLanguage,
+} of [
   {
     locale: "en",
     description: "Independent software development",
     navigationName: "Language",
+    menuLabel: "Menu",
+    sectionNavigationName: "Main navigation",
+    sectionNames: ["Services", "About", "Contact"],
     alternateLocale: "de",
     alternateLanguage: "Deutsch",
   },
@@ -59,6 +71,9 @@ for (const { locale, description, navigationName, alternateLocale, alternateLang
     locale: "de",
     description: "Freiberufliche Softwareentwicklung",
     navigationName: "Sprache",
+    menuLabel: "Menü",
+    sectionNavigationName: "Hauptnavigation",
+    sectionNames: ["Leistungen", "Über mich", "Kontakt"],
     alternateLocale: "en",
     alternateLanguage: "English",
   },
@@ -85,9 +100,11 @@ for (const { locale, description, navigationName, alternateLocale, alternateLang
       await page.goto(`/${locale}`);
 
       const navigation = page.getByRole("navigation", { name: navigationName });
+      const sectionNavigation = page.getByRole("navigation", { name: sectionNavigationName });
+      const menu = page.getByRole("button", { name: menuLabel, exact: true });
       const text = [
-        page.getByRole("heading", { name: "Static Affairs", level: 1 }),
-        page.getByRole("main").getByText(description, { exact: true }),
+        page.getByRole("banner").getByRole("link", { name: "Static Affairs", exact: true }),
+        ...(await page.getByRole("main").locator("h1, h2, h3, p").all()),
         navigation.getByRole("link", { name: "English", exact: true }),
         navigation.getByRole("link", { name: "Deutsch", exact: true }),
       ];
@@ -108,14 +125,28 @@ for (const { locale, description, navigationName, alternateLocale, alternateLang
       ]) {
         await test.step(label, async () => {
           await page.addStyleTag({ content: css });
-          const horizontalOverflow = await page.locator("html").evaluate(
-            (root) => root.scrollWidth - root.clientWidth,
-          );
-          expect(horizontalOverflow).toBe(0);
+          for (const expanded of [false, true]) {
+            if (expanded) await menu.click();
+            await expect(menu).toHaveAttribute("aria-expanded", String(expanded));
+            const sectionLinks = sectionNavigation.getByRole("link");
+            if (expanded) {
+              await expect(sectionLinks).toHaveText(sectionNames);
+              for (const name of sectionNames) {
+                await expect(sectionNavigation.getByRole("link", { name, exact: true })).toBeVisible();
+              }
+            } else {
+              await expect(sectionLinks).toHaveCount(0);
+            }
+            const horizontalOverflow = await page.locator("html").evaluate(
+              (root) => root.scrollWidth - root.clientWidth,
+            );
+            expect(horizontalOverflow).toBe(0);
 
-          for (const locator of text) {
-            await expectUnclippedText(locator);
+            for (const locator of [...text, ...(await sectionLinks.all())]) {
+              await expectUnclippedText(locator);
+            }
           }
+          await menu.click();
         });
       }
 
@@ -189,6 +220,10 @@ test.describe("language switching without JavaScript", () => {
     await expect(germanLink).toHaveAttribute("lang", "de");
     await expect(germanLink).toHaveAttribute("hreflang", "de");
 
+    for (const name of ["Skip to main content", "Static Affairs", "Services", "About", "Contact"]) {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
+    }
     await page.keyboard.press("Tab");
     await expect(englishLink).toBeFocused();
     await expect(englishLink).toHaveCSS("outline-style", "solid");
@@ -210,7 +245,10 @@ test.describe("language switching without JavaScript", () => {
     await expect(returnLink).toHaveAttribute("lang", "en");
     await expect(returnLink).toHaveAttribute("hreflang", "en");
 
-    await page.keyboard.press("Tab");
+    for (const name of ["Zum Hauptinhalt springen", "Static Affairs", "Leistungen", "Über mich", "Kontakt", "English"]) {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
+    }
     await expect(returnLink).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL("/en");

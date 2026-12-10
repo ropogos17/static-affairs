@@ -1,5 +1,33 @@
 {
   "languageName": "Deutsch",
   "languageNavigationLabel": "Sprache",
-  "homeDescription": "Freiberufliche Softwareentwicklung"
+  "sectionNavigationLabel": "Hauptnavigation",
+  "menuLabel": "Menü",
+  "skipLinkLabel": "Zum Hauptinhalt springen",
+  "homeDescription": "Freiberufliche Softwareentwicklung",
+  "services": {
+    "title": "Leistungen",
+    "items": [
+      {
+        "title": "Webentwicklung",
+        "description": "Unternehmenswebsites, individuelle Webanwendungen und Dashboards."
+      },
+      {
+        "title": "KI & Automatisierung",
+        "description": "Automatisierung von Arbeitsabläufen, Dokumentenverarbeitung und LLM-Integration."
+      },
+      {
+        "title": "Backend & Integrationen",
+        "description": "Backend-Dienste, Schnittstellen und die Anbindung bestehender Systeme."
+      }
+    ]
+  },
+  "about": {
+    "title": "Über mich",
+    "description": "Ich arbeite selbstständig als freiberuflicher Softwareentwickler."
+  },
+  "contact": {
+    "title": "Kontakt",
+    "description": "Die Kontaktdaten werden hier ergänzt. Bitte gib bei einer Projektanfrage deinen Namen, deine E-Mail-Adresse und eine kurze Projektbeschreibung an."
+  }
 }
