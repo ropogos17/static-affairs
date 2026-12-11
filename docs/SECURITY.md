@@ -10,27 +10,27 @@ Verify the public responses through the chosen host or CDN, including redirects
 and errors. If the deployment serves a static export, configure the equivalent
 headers in the hosting layer because `next.config.ts` headers require a server.
 
-Phase one of CSP uses `Content-Security-Policy-Report-Only` on the same
-catch-all route in `next.config.ts` when `NODE_ENV=production`. This includes
-production builds served as previews and standalone Docker builds. The policy
-defaults to denying resources and permits same-origin scripts, stylesheets,
-images, fonts, and connections. It disallows inline scripts, `eval`, inline
-styles, frames, objects, base URLs, and form submissions. The existing
-`X-Frame-Options: DENY` continues to block framing.
+The catch-all rule in `next.config.ts` enforces `Content-Security-Policy`
+when `NODE_ENV=production`, including production builds served as previews
+and standalone Docker builds. The policy permits same-origin scripts,
+stylesheets, images, fonts, and connections. It blocks other resource loads,
+`eval()`, framing, objects, `<base>` URLs, and form submissions.
 
-Expect violations from inline Next.js bootstrap and React Server Component
-payload scripts in prerendered HTML, plus inline styles in the default 404
-page. Project images can also generate inline styles when published. The
-report-only policy lets these resources run or render, preserving hydration
-and navigation. Inspect violations locally in browser developer tools on a
-production build. The policy has no reporting endpoint for centralized
-collection. [CSP violation reporting](https://www.w3.org/TR/CSP/#report-violation)
+Only `script-src` and `style-src` allow `'unsafe-inline'`. This supports the
+inline Next.js bootstrap and React Server Component payloads used for hydration,
+as well as inline styles on error pages and project images. **Injected inline
+JavaScript and event handlers can also execute.** This CSP therefore provides
+limited XSS protection. Safe handling of untrusted content remains essential.
 
-Before enabling enforcement, verify hydration, locale navigation, mobile
-navigation, fonts, images, and error pages with the candidate policy. Evaluate
-build-time hashes for the exact inline scripts emitted by each page and keep
-any build-specific policy in sync with cached HTML during rollouts. Review the
-privacy and retention of any CSP reports before enabling collection.
+The hash-based investigation found 83 distinct inline script and style hashes
+across ten prerendered HTML files, including error artifacts. A shared hash
+list would consume about 4.5 KB before directives and other headers, with more
+hashes as projects are published. Next.js records configured headers before
+prerendering, and Proxy runs before the final response is selected. Runtime
+error recovery can generate fresh inline payloads that static hashes cannot
+authorize. A hash-based policy would need a serving layer that pairs immutable
+HTML with its matching policy and handles fallback errors. The current policy
+preserves static prerendering and the standalone server.
 
 ## HTTPS and HSTS
 

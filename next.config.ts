@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const contentSecurityPolicy = [
   "default-src 'none'",
-  "script-src 'self'",
-  "style-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self'",
   "font-src 'self'",
   "connect-src 'self'",
@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
           },
           { key: "X-Frame-Options", value: "DENY" },
           ...(process.env.NODE_ENV === "production"
-            ? [{ key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy }]
+            ? [{ key: "Content-Security-Policy", value: contentSecurityPolicy }]
             : []),
         ],
       },

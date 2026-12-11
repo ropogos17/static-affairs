@@ -45,10 +45,10 @@ test("public contact email accepts a single address without mailto parameters", 
 });
 
 test("public responses carry security headers and omit framework and cookie headers", async ({ request }) => {
-  const expectedReportOnlyPolicy = [
+  const expectedPolicy = [
     "default-src 'none'",
-    "script-src 'self'",
-    "style-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
     "img-src 'self'",
     "font-src 'self'",
     "connect-src 'self'",
@@ -68,11 +68,75 @@ test("public responses carry security headers and omit framework and cookie head
     expect(headers["permissions-policy"], path)
       .toBe("camera=(), display-capture=(), geolocation=(), microphone=(), payment=(), usb=()");
     expect(headers["x-frame-options"], path).toBe("DENY");
-    expect(headers["content-security-policy-report-only"], path).toBe(expectedReportOnlyPolicy);
-    expect(headers["content-security-policy"], path).toBeUndefined();
+    expect(headers["content-security-policy"], path).toBe(expectedPolicy);
+    expect(headers["content-security-policy-report-only"], path).toBeUndefined();
     expect(headers["x-powered-by"], path).toBeUndefined();
     expect(headers["set-cookie"], path).toBeUndefined();
   }
+});
+
+test("the production CSP allows localized pages to hydrate and navigate", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en");
+
+  const englishMenu = page.getByRole("button", { name: "Menu", exact: true });
+  await englishMenu.click();
+  await expect(englishMenu).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Services" }).click();
+  await expect(page).toHaveURL("/en#services");
+  await expect(englishMenu).toHaveAttribute("aria-expanded", "false");
+
+  await page.getByRole("link", { name: "Deutsch", exact: true }).click();
+  await expect(page).toHaveURL("/de");
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  const germanMenu = page.getByRole("button", { name: "Menü", exact: true });
+  await germanMenu.click();
+  await expect(germanMenu).toHaveAttribute("aria-expanded", "true");
+});
+
+test("the production CSP blocks cross-origin scripts and eval", async ({ page }) => {
+  const scriptOrigin = "https://csp-probe.example";
+  const scriptUrl = `${scriptOrigin}/probe.js`;
+  await page.route(scriptUrl, (route) => route.fulfill({
+    contentType: "application/javascript",
+    body: "document.documentElement.dataset.cspExternalExecuted = 'yes';",
+  }));
+  await page.goto("/en");
+
+  await page.addScriptTag({ content: `
+    document.addEventListener("securitypolicyviolation", (event) => {
+      if (event.blockedURI === "eval") {
+        document.documentElement.dataset.cspEvalViolation = event.disposition;
+      }
+      if (event.blockedURI.startsWith(${JSON.stringify(scriptOrigin)})) {
+        document.documentElement.dataset.cspExternalViolation = event.disposition;
+      }
+    });
+
+    document.addEventListener("run-csp-probe", () => {
+      try {
+        eval("1 + 1");
+        document.documentElement.dataset.cspEvalResult = "executed";
+      } catch (error) {
+        document.documentElement.dataset.cspEvalResult = error.name;
+      }
+
+      const script = document.createElement("script");
+      script.src = ${JSON.stringify(scriptUrl)};
+      document.head.append(script);
+    }, { once: true });
+  ` });
+  // Run the probe in a page task outside Playwright's DevTools evaluation.
+  await page.evaluate(() => {
+    setTimeout(() => document.dispatchEvent(new Event("run-csp-probe")), 0);
+  });
+
+  const documentElement = page.locator("html");
+  await expect(documentElement).toHaveAttribute("data-csp-eval-result", "EvalError");
+  await expect(documentElement).toHaveAttribute("data-csp-eval-violation", "enforce");
+  await expect(documentElement).toHaveAttribute("data-csp-external-violation", "enforce");
+  await expect(documentElement).not.toHaveAttribute("data-csp-external-executed", "yes");
 });
 
 test("localized homepages load without third-party requests or cookies", async ({ baseURL, context, page }) => {
