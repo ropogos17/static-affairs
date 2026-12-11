@@ -39,7 +39,15 @@ export type Dictionary = {
     details: Record<"location" | "collaboration" | "languages" | "education", { label: string; value: string }>;
     technologies: string;
   };
-  contact: { title: string; description: string };
+  contact: {
+    title: string;
+    description: string;
+    bookingLink: string;
+    emailConsultationLink: string;
+    emailGuidance: string;
+    consultationTitle: string;
+    details: { label: string; value: string }[];
+  };
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { en, de };
