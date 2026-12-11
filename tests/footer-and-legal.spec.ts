@@ -69,7 +69,7 @@ test.describe("footer and legal pages without JavaScript", () => {
       await expect(footer.getByText(/^© \d{4} Static Affairs$/)).toBeVisible();
 
       const navigation = footer.getByRole("navigation", { name: "Navigation", exact: true });
-      await expect(navigation.getByRole("link")).toHaveText(labels.sections);
+      await expect(navigation.locator(`a[href^="/${locale}#"]`)).toHaveText(labels.sections);
       for (const [index, section] of ["services", "approach", "about", "contact"].entries()) {
         await expect(navigation.getByRole("link", { name: labels.sections[index], exact: true }))
           .toHaveAttribute("href", `/${locale}#${section}`);

@@ -3,6 +3,7 @@ import { About } from "@/components/sections/about";
 import { Contact } from "@/components/sections/contact";
 import { EngineeringApproach } from "@/components/sections/engineering-approach";
 import { HomeHero } from "@/components/sections/home-hero";
+import { SelectedWork } from "@/components/sections/selected-work";
 import { Services } from "@/components/sections/services";
 import { SitePage } from "@/components/ui/site-page";
 import { dictionaries, getLocale } from "./dictionaries";
@@ -25,6 +26,7 @@ export default async function Home() {
       <div className="page-container @container wrap-anywhere [&:lang(de)]:hyphens-auto">
         <HomeHero hero={hero} />
         <Services services={services} />
+        <SelectedWork locale={locale} />
         <EngineeringApproach approach={approach} />
         <About about={about} />
       </div>

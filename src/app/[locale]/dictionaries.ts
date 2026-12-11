@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import de from "../../../messages/de.json";
 import en from "../../../messages/en.json";
+import type { ProjectStatus } from "../../../content/projects";
 
 export const locales = ["en", "de"] as const;
 export type Locale = (typeof locales)[number];
@@ -33,6 +34,16 @@ export type Dictionary = {
     title: string;
     heading: string;
     items: Record<"web" | "automation" | "backend", { title: string; description: string }>;
+  };
+  work: {
+    title: string;
+    description: string;
+    selectedTitle: string;
+    allProjects: string;
+    caseStudy: string;
+    backToWork: string;
+    technologies: string;
+    status: Record<ProjectStatus, string>;
   };
   approach: {
     title: string;

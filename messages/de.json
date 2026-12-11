@@ -45,6 +45,19 @@
       }
     }
   },
+  "work": {
+    "title": "Projekte",
+    "description": "Ausgewählte Softwareprojekte von Static Affairs.",
+    "selectedTitle": "Ausgewählte Projekte",
+    "allProjects": "Alle Projekte",
+    "caseStudy": "Fallstudie ansehen",
+    "backToWork": "Zurück zu den Projekten",
+    "technologies": "Technologien",
+    "status": {
+      "completed": "Abgeschlossen",
+      "inDevelopment": "In Entwicklung"
+    }
+  },
   "approach": {
     "title": "Arbeitsweise",
     "eyebrow": "So arbeite ich",

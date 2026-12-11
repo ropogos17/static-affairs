@@ -45,6 +45,19 @@
       }
     }
   },
+  "work": {
+    "title": "Work",
+    "description": "Selected software projects from Static Affairs.",
+    "selectedTitle": "Selected Work",
+    "allProjects": "All projects",
+    "caseStudy": "View case study",
+    "backToWork": "Back to Work",
+    "technologies": "Technologies",
+    "status": {
+      "completed": "Completed",
+      "inDevelopment": "In development"
+    }
+  },
   "approach": {
     "title": "Approach",
     "eyebrow": "How I work",
