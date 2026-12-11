@@ -1,5 +1,19 @@
 import type { NextConfig } from "next";
 
+const contentSecurityPolicy = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   ...(process.env.NEXT_BUILD_STANDALONE === "1" && { output: "standalone" }),
   poweredByHeader: false,
@@ -15,6 +29,9 @@ const nextConfig: NextConfig = {
             value: "camera=(), display-capture=(), geolocation=(), microphone=(), payment=(), usb=()",
           },
           { key: "X-Frame-Options", value: "DENY" },
+          ...(process.env.NODE_ENV === "production"
+            ? [{ key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy }]
+            : []),
         ],
       },
     ];
