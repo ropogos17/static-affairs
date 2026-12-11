@@ -5,6 +5,21 @@
   "menuLabel": "Menü",
   "skipLinkLabel": "Zum Hauptinhalt springen",
   "homeDescription": "Freiberufliche Softwareentwicklung",
+  "footer": {
+    "navigationLabel": "Navigation",
+    "legalLabel": "Rechtliches",
+    "backToTop": "Nach oben"
+  },
+  "legal": {
+    "impressum": {
+      "title": "Impressum",
+      "pendingNotice": "Die Freigabe des Impressums steht noch aus. Es wird vor dem Start der Website veröffentlicht."
+    },
+    "privacy": {
+      "title": "Datenschutzerklärung",
+      "pendingNotice": "Die Freigabe der Datenschutzerklärung steht noch aus. Sie wird vor dem Start der Website veröffentlicht."
+    }
+  },
   "hero": {
     "eyebrow": "Freiberuflicher Softwareentwickler · München",
     "title": "Webanwendungen, Automatisierung und Schnittstellen.",

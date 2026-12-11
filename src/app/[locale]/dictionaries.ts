@@ -6,6 +6,9 @@ import en from "../../../messages/en.json";
 export const locales = ["en", "de"] as const;
 export type Locale = (typeof locales)[number];
 
+export const legalPages = ["impressum", "privacy"] as const;
+export type LegalPage = (typeof legalPages)[number];
+
 export type Dictionary = {
   languageName: string;
   languageNavigationLabel: string;
@@ -13,6 +16,12 @@ export type Dictionary = {
   menuLabel: string;
   skipLinkLabel: string;
   homeDescription: string;
+  footer: {
+    navigationLabel: string;
+    legalLabel: string;
+    backToTop: string;
+  };
+  legal: Record<LegalPage, { title: string; pendingNotice: string }>;
   hero: {
     eyebrow: string;
     title: string;

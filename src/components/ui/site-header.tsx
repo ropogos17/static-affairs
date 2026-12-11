@@ -1,4 +1,5 @@
 import { dictionaries, locales, type Locale } from "@/app/[locale]/dictionaries";
+import { getSectionLinks } from "@/components/lib/section-links";
 import { MobileNavigation } from "./mobile-navigation";
 
 function SectionNavigation({ locale }: { locale: Locale }) {
@@ -7,13 +8,13 @@ function SectionNavigation({ locale }: { locale: Locale }) {
   return (
     <nav aria-label={messages.sectionNavigationLabel}>
       <ul className="flex flex-col gap-1 header-wide:flex-row header-wide:flex-wrap">
-        {(["services", "approach", "about", "contact"] as const).map((section) => (
-          <li key={section}>
+        {getSectionLinks(locale).map(({ href, title }) => (
+          <li key={href}>
             <a
-              href={`/${locale}#${section}`}
+              href={href}
               className="flex min-h-11 items-center rounded-md px-3 py-2 font-medium text-foreground no-underline hover:bg-surface-muted hover:text-primary-hover"
             >
-              {messages[section].title}
+              {title}
             </a>
           </li>
         ))}
@@ -22,11 +23,11 @@ function SectionNavigation({ locale }: { locale: Locale }) {
   );
 }
 
-export function SiteHeader({ locale }: { locale: Locale }) {
+export function SiteHeader({ locale, pagePath }: { locale: Locale; pagePath: string }) {
   const messages = dictionaries[locale];
 
   return (
-    <header className="border-b border-border-subtle bg-surface">
+    <header id="top" tabIndex={-1} className="border-b border-border-subtle bg-surface focus-visible:-outline-offset-2">
       <a
         href="#main-content"
         className="sr-only z-10 rounded-md bg-surface px-3 py-2 focus:not-sr-only focus:absolute focus:start-3 focus:top-3"
@@ -49,7 +50,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               {locales.map((language) => (
                 <li key={language}>
                   <a
-                    href={`/${language}`}
+                    href={`/${language}${pagePath}`}
                     hrefLang={language}
                     lang={language}
                     aria-label={dictionaries[language].languageName}

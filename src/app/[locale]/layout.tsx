@@ -1,5 +1,4 @@
 import localFont from "next/font/local";
-import { SiteHeader } from "@/components/ui/site-header";
 import { getLocale, locales } from "./dictionaries";
 import "../globals.css";
 
@@ -32,12 +31,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
 
   return (
     <html lang={locale} className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body>
-        <SiteHeader locale={locale} />
-        <main id="main-content" tabIndex={-1} className="scroll-mt-[8px]">
-          {children}
-        </main>
-      </body>
+      <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
 }

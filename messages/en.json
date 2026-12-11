@@ -5,6 +5,21 @@
   "menuLabel": "Menu",
   "skipLinkLabel": "Skip to main content",
   "homeDescription": "Independent software development",
+  "footer": {
+    "navigationLabel": "Navigation",
+    "legalLabel": "Legal",
+    "backToTop": "Back to top"
+  },
+  "legal": {
+    "impressum": {
+      "title": "Legal Notice",
+      "pendingNotice": "The legal notice is pending approval and will be published before launch."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "pendingNotice": "The privacy policy is pending approval and will be published before launch."
+    }
+  },
   "hero": {
     "eyebrow": "Independent Software Developer · Munich",
     "title": "Web applications, automation and integrations.",
