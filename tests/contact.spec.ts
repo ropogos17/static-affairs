@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { publicConfig } from "../src/config/public";
 
-const bookingUrl = process.env.NEXT_PUBLIC_BOOKING_URL?.trim();
-const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+const { bookingUrl, contactEmail: email } = publicConfig;
 
 for (const { locale, width, title, consultation, details, book, request, guidance } of [
   {
@@ -43,7 +43,7 @@ for (const { locale, width, title, consultation, details, book, request, guidanc
     await expect(actions).toHaveCount((bookingUrl || email ? 1 : 0) + (email ? 1 : 0));
 
     if (bookingUrl) {
-      await expect(bookingAction).toHaveAttribute("href", new URL(bookingUrl).href);
+      await expect(bookingAction).toHaveAttribute("href", bookingUrl);
     } else {
       await expect(bookingAction).toHaveCount(0);
     }

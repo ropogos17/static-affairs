@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SitePage } from "@/components/ui/site-page";
+import { getPublicHttpsUrl } from "@/config/public";
 import { getVisibleProjects } from "../../../../../content/projects";
 import { getPageMetadata } from "../../../page-metadata";
 import { dictionaries, getLocale } from "../../dictionaries";
@@ -36,6 +37,10 @@ export default async function CaseStudyPage({ params }: PageProps<"/[locale]/wor
   const { title, category, status, technologies, description, image, links } = getCaseStudy(slug);
   const locale = await getLocale();
   const { work } = dictionaries[locale];
+  const externalLinks = (links ?? []).flatMap(({ href, label }) => {
+    const url = getPublicHttpsUrl(href);
+    return url ? [{ href: url.href, label }] : [];
+  });
 
   return (
     <SitePage locale={locale} pagePath={`/work/${slug}`}>
@@ -67,9 +72,9 @@ export default async function CaseStudyPage({ params }: PageProps<"/[locale]/wor
               className="mt-8 h-auto w-full rounded-lg"
             />
           )}
-          {links && links.length > 0 && (
+          {externalLinks.length > 0 && (
             <ul role="list" className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-              {links.map(({ href, label }) => (
+              {externalLinks.map(({ href, label }) => (
                 <li key={href}>
                   <a href={href} className="inline-flex min-h-11 items-center font-medium">{label[locale]}</a>
                 </li>
