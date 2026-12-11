@@ -48,6 +48,10 @@ test("the root redirects to English regardless of the browser language", async (
 
   expect(response.status()).toBe(308);
   expect(response.headers().location).toBe("/en");
+
+  const withQuery = await request.get("/?source=redirect-test", { maxRedirects: 0 });
+  expect(withQuery.status()).toBe(308);
+  expect(withQuery.headers().location).toBe("/en?source=redirect-test");
 });
 
 for (const {

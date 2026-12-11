@@ -28,13 +28,15 @@ test("indexing requires an explicit production opt-in and a valid origin", () =>
     { SITE_INDEXING_ENABLED: "1" },
     { SITE_ORIGIN: undefined },
     { SITE_ORIGIN: "static-affairs.example" },
+    { SITE_ORIGIN: "http://static-affairs.example" },
     { SITE_ORIGIN: "ftp://static-affairs.example" },
     { SITE_ORIGIN: "https://static-affairs.example/work" },
     { SITE_ORIGIN: "https://static-affairs.example?preview=true" },
     { SITE_ORIGIN: "https://static-affairs.example/#preview" },
-    { SITE_ORIGIN: "https://user@static-affairs.example" },
-    { SITE_ORIGIN: "http://localhost:3100" },
-    { SITE_ORIGIN: "http://127.0.0.1:3100" },
+    { SITE_ORIGIN: "https://static-affairs.example/a/.." },
+    { SITE_ORIGIN: "https://user:pass@static-affairs.example" },
+    { SITE_ORIGIN: "https://localhost:3100" },
+    { SITE_ORIGIN: "https://127.0.0.1:3100" },
   ] as const) {
     expect(getIndexingOrigin({ ...enabled, ...overrides })).toBeUndefined();
   }

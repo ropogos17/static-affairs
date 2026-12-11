@@ -11,6 +11,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,10 +29,12 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - name: Verify indexing opt-in
+      - name: Verify indexing opt-in and configured contact links
         env:
           SITE_ORIGIN: https://static-affairs.example
           SITE_INDEXING_ENABLED: "true"
+          NEXT_PUBLIC_CONTACT_EMAIL: hello+consultation@static-affairs.example
+          NEXT_PUBLIC_BOOKING_URL: https://booking.example/intro
         run: |
           npm run build
-          npm run test:e2e -- seo.spec.ts footer-and-legal.spec.ts
+          npm run test:e2e -- seo.spec.ts footer-and-legal.spec.ts contact.spec.ts security.spec.ts

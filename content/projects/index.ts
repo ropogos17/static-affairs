@@ -18,7 +18,7 @@ export type Project = {
     width: number;
     height: number;
   };
-  links?: readonly { href: `https://${string}` | `http://${string}`; label: LocalizedText }[];
+  links?: readonly { href: `https://${string}`; label: LocalizedText }[];
 };
 
 export const projects: readonly Project[] = [

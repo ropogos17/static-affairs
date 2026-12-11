@@ -4,6 +4,34 @@ type PublicConfig = {
   indexingOrigin?: string;
 };
 
+const domainName = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+
+function isPublicDomain(hostname: string): boolean {
+  return hostname.length <= 253 && domainName.test(hostname) &&
+    !/\.(?:local|localhost|internal|home\.arpa)$/i.test(hostname);
+}
+
+export function getPublicHttpsUrl(input: string | undefined): URL | undefined {
+  const value = input?.trim() ?? "";
+  // Check the authority before URL parsing can normalize malformed URLs.
+  if (!/^https:\/\/[a-z0-9.-]+(?::[0-9]+)?(?:[/?#]|$)/i.test(value) || /[\s\\\p{Cc}]/u.test(value)) return;
+
+  const url = URL.parse(value);
+  return url && isPublicDomain(url.hostname) ? url : undefined;
+}
+
+export function getPublicContactEmail(input: string | undefined): string | undefined {
+  const value = input?.trim() ?? "";
+  const [localPart, hostname, extra] = value.split("@");
+  if (
+    value.length > 254 || localPart.length > 64 ||
+    !/^[a-z0-9_+'-]+(?:\.[a-z0-9_+'-]+)*$/i.test(localPart) ||
+    !hostname || !isPublicDomain(hostname) || extra !== undefined
+  ) return;
+
+  return value;
+}
+
 export function getIndexingOrigin(env: NodeJS.ProcessEnv): string | undefined {
   if (
     env.NODE_ENV !== "production" ||
@@ -12,26 +40,13 @@ export function getIndexingOrigin(env: NodeJS.ProcessEnv): string | undefined {
   ) return;
 
   const value = env.SITE_ORIGIN?.trim() ?? "";
-  if (!/^https?:\/\/[^/?#\\@\s]+\/?$/i.test(value)) return;
+  if (!/^https:\/\/[^/?#]+\/?$/i.test(value)) return;
 
-  const url = URL.parse(value);
-  const domainName = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z](?:[a-z0-9-]*[a-z0-9])?$/i;
-  if (!url || !domainName.test(url.hostname) || /\.(?:local|localhost)$/i.test(url.hostname)) return;
-
-  return url.origin;
+  return getPublicHttpsUrl(value)?.origin;
 }
-
-const bookingUrl = URL.parse(process.env.NEXT_PUBLIC_BOOKING_URL?.trim() ?? "");
-const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
 
 export const publicConfig: PublicConfig = {
   indexingOrigin: getIndexingOrigin(process.env),
-  bookingUrl:
-    bookingUrl?.protocol === "https:" || bookingUrl?.protocol === "http:"
-      ? bookingUrl.href
-      : undefined,
-  contactEmail:
-    contactEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)
-      ? contactEmail
-      : undefined,
+  bookingUrl: getPublicHttpsUrl(process.env.NEXT_PUBLIC_BOOKING_URL)?.href,
+  contactEmail: getPublicContactEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
 };

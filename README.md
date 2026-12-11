@@ -24,14 +24,18 @@ status is tracked independently.
 
 Descriptions and link labels can be supplied in English and German. Add
 approved images under `public/projects/` with their dimensions and localized
-alt text in the project record.
+alt text in the project record. Use approved HTTPS destinations for external
+project links. Invalid links are omitted.
 
 ## Public contact configuration
 
 Set `NEXT_PUBLIC_CONTACT_EMAIL` to the approved public email address and
 `NEXT_PUBLIC_BOOKING_URL` to the approved external booking URL in `.env.local`
 for local development or in the deployment's build environment. Set only the
-email address for an email-only launch. Unset values hide the corresponding
+email address for an email-only launch. Supply a single plain email address
+with an ASCII local part (letters, digits, dots, underscores, apostrophes, plus
+signs or hyphens) and a domain name. Use an absolute HTTPS booking URL with a
+domain name and no credentials. Unset or invalid values hide the corresponding
 actions. Rebuild the deployment when these values change.
 
 Before enabling booking, verify that the provider requests the visitor’s name,
@@ -44,7 +48,7 @@ domain has been approved.
 
 | Variable | Value |
 | --- | --- |
-| `SITE_ORIGIN` | Approved absolute HTTP(S) origin with a domain name and an optional trailing slash. Supply the origin only, without credentials, a path, query, or fragment. |
+| `SITE_ORIGIN` | Approved absolute HTTPS origin with a domain name and an optional trailing slash. Supply the origin only, without credentials, a path, query, or fragment. |
 | `SITE_INDEXING_ENABLED` | Exact value `true` enables indexing of published pages when the origin is valid and Next.js runs in production mode. |
 
 Build previews separately with the indexing flag unset. When `VERCEL_ENV` is
@@ -56,6 +60,11 @@ robots.txt allows crawlers to read the page directives. With indexing enabled,
 published routes receive canonical URLs and English/German alternates, appear
 in the sitemap, and use the approved origin for their Open Graph URLs. Pending
 legal pages remain `noindex`, and draft projects are excluded from the sitemap.
+
+## Deployment security and privacy
+
+See the [deployment checklist](docs/SECURITY.md) for response headers, CSP,
+HTTPS and HSTS, provider privacy checks, and dependency review.
 
 ## Verification
 
@@ -87,7 +96,8 @@ Ubuntu and reads the Node.js version range from `package.json`. It caches npm
 downloads using `package-lock.json`, runs `npm ci` and the lint, typecheck,
 and build checks, then installs Chromium with its system dependencies and
 runs the smoke suite.
-CI checks both indexing modes using a reserved test domain.
+CI checks both indexing modes and uses reserved test domains for the configured
+contact links.
 
 ## Project layout
 
