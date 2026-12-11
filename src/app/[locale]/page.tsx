@@ -6,15 +6,19 @@ import { HomeHero } from "@/components/sections/home-hero";
 import { SelectedWork } from "@/components/sections/selected-work";
 import { Services } from "@/components/sections/services";
 import { SitePage } from "@/components/ui/site-page";
+import { getPageMetadata } from "../page-metadata";
 import { dictionaries, getLocale } from "./dictionaries";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { homeDescription } = dictionaries[await getLocale()];
+  const locale = await getLocale();
+  const { homeDescription } = dictionaries[locale];
 
-  return {
+  return getPageMetadata({
+    locale,
     title: `Static Affairs | ${homeDescription}`,
     description: homeDescription,
-  };
+    indexablePath: "",
+  });
 }
 
 export default async function Home() {

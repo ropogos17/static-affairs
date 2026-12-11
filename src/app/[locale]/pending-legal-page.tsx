@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { SitePage } from "@/components/ui/site-page";
+import { getPageMetadata } from "../page-metadata";
 import { dictionaries, getLocale, type LegalPage } from "./dictionaries";
 
 export async function getPendingLegalMetadata(page: LegalPage): Promise<Metadata> {
-  const { title, pendingNotice } = dictionaries[await getLocale()].legal[page];
+  const locale = await getLocale();
+  const { title, pendingNotice } = dictionaries[locale].legal[page];
 
-  return {
+  return getPageMetadata({
+    locale,
     title: `${title} | Static Affairs`,
     description: pendingNotice,
-    robots: { index: false, follow: true },
-  };
+  });
 }
 
 export async function PendingLegalPage({ page }: { page: LegalPage }) {
