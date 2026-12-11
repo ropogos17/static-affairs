@@ -3,9 +3,9 @@ import { locale as rootLocale } from "next/root-params";
 import de from "../../../messages/de.json";
 import en from "../../../messages/en.json";
 import type { ProjectStatus } from "../../../content/projects";
+import { locales, type Locale } from "../locales";
 
-export const locales = ["en", "de"] as const;
-export type Locale = (typeof locales)[number];
+export { locales, type Locale } from "../locales";
 
 export const legalPages = ["impressum", "privacy"] as const;
 export type LegalPage = (typeof legalPages)[number];

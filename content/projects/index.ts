@@ -56,8 +56,10 @@ export const projects: readonly Project[] = [
   },
 ];
 
+export function getPublishedProjects(): readonly Project[] {
+  return projects.filter(({ publication }) => publication === "published");
+}
+
 export function getVisibleProjects(environment = process.env.NODE_ENV): readonly Project[] {
-  return environment === "development"
-    ? projects
-    : projects.filter(({ publication }) => publication === "published");
+  return environment === "development" ? projects : getPublishedProjects();
 }

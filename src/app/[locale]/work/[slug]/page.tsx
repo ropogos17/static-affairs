@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SitePage } from "@/components/ui/site-page";
 import { getVisibleProjects } from "../../../../../content/projects";
+import { getPageMetadata } from "../../../page-metadata";
 import { dictionaries, getLocale } from "../../dictionaries";
 
 export function generateStaticParams() {
@@ -22,10 +23,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/work/[sl
   const locale = await getLocale();
   const { work } = dictionaries[locale];
 
-  return {
+  return getPageMetadata({
+    locale,
     title: `${project.title} | ${work.title} | Static Affairs`,
     description: project.description?.[locale] ?? `${project.category[locale]} · ${work.status[project.status]}`,
-  };
+    indexablePath: project.publication === "published" ? `/work/${slug}` : undefined,
+  });
 }
 
 export default async function CaseStudyPage({ params }: PageProps<"/[locale]/work/[slug]">) {

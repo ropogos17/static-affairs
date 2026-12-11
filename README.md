@@ -37,6 +37,26 @@ actions. Rebuild the deployment when these values change.
 Before enabling booking, verify that the provider requests the visitor’s name,
 email address, and a short project description in both languages.
 
+## Search indexing
+
+Set these variables in the production build environment after the production
+domain has been approved.
+
+| Variable | Value |
+| --- | --- |
+| `SITE_ORIGIN` | Approved absolute HTTP(S) origin with a domain name and an optional trailing slash. Supply the origin only, without credentials, a path, query, or fragment. |
+| `SITE_INDEXING_ENABLED` | Exact value `true` enables indexing of published pages when the origin is valid and Next.js runs in production mode. |
+
+Build previews separately with the indexing flag unset. When `VERCEL_ENV` is
+present, only its `production` value allows indexing. Rebuild whenever the
+indexing configuration changes.
+
+With indexing disabled, pages emit `noindex`, the sitemap is empty, and
+robots.txt allows crawlers to read the page directives. With indexing enabled,
+published routes receive canonical URLs and English/German alternates, appear
+in the sitemap, and use the approved origin for their Open Graph URLs. Pending
+legal pages remain `noindex`, and draft projects are excluded from the sitemap.
+
 ## Verification
 
 ```sh
@@ -67,6 +87,7 @@ Ubuntu and reads the Node.js version range from `package.json`. It caches npm
 downloads using `package-lock.json`, runs `npm ci` and the lint, typecheck,
 and build checks, then installs Chromium with its system dependencies and
 runs the smoke suite.
+CI checks both indexing modes using a reserved test domain.
 
 ## Project layout
 

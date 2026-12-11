@@ -46,6 +46,7 @@ test.describe("footer and legal pages without JavaScript", () => {
         await expect(page.getByRole("main").getByText(labels.pending)).toBeVisible();
         await expect(page.locator('head meta[name="description"]')).toHaveAttribute("content", labels.pending);
         await expect(page.locator('head meta[name="robots"]')).toHaveAttribute("content", /\bnoindex\b/);
+        await expect(page.locator('head link[rel="canonical"], head link[rel="alternate"][hreflang]')).toHaveCount(0);
 
         const languages = page.getByRole("navigation", { name: labels.languageLabel });
         const current = languages.getByRole("link", { name: labels.selfLanguage });

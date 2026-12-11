@@ -24,7 +24,7 @@ const geistMono = localFont({
 export const dynamicParams = false;
 
 export const metadata: Metadata = {
-  robots: process.env.NODE_ENV === "development" ? { index: false, follow: false } : undefined,
+  robots: { index: false, follow: true },
 };
 
 export function generateStaticParams() {

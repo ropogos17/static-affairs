@@ -2,16 +2,20 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectGrid } from "@/components/ui/project-grid";
 import { SitePage } from "@/components/ui/site-page";
-import { getVisibleProjects } from "../../../../content/projects";
+import { getPublishedProjects, getVisibleProjects } from "../../../../content/projects";
+import { getPageMetadata } from "../../page-metadata";
 import { dictionaries, getLocale } from "../dictionaries";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { work } = dictionaries[await getLocale()];
+  const locale = await getLocale();
+  const { work } = dictionaries[locale];
 
-  return {
+  return getPageMetadata({
+    locale,
     title: `${work.title} | Static Affairs`,
     description: work.description,
-  };
+    indexablePath: getPublishedProjects().length > 0 ? "/work" : undefined,
+  });
 }
 
 export default async function WorkPage() {
