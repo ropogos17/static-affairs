@@ -54,6 +54,9 @@ for (const {
   heroTitle,
   heroDescription,
   serviceTitles,
+  stageTitles,
+  supportTitle,
+  education,
   navigationName,
   menuLabel,
   sectionNavigationName,
@@ -68,10 +71,13 @@ for (const {
     heroTitle: "Web applications, automation and integrations.",
     heroDescription: "I develop websites and internal tools, automate recurring tasks and connect existing systems. You work directly with me, from the first conversation to implementation.",
     serviceTitles: ["Web Development", "AI & Automation", "Backend & Integrations"],
+    stageTitles: ["Discuss", "Plan", "Develop", "Deliver"],
+    supportTitle: "Maintenance & ongoing support",
+    education: "TUM · B.Sc. Informatics (in progress)",
     navigationName: "Language",
     menuLabel: "Menu",
     sectionNavigationName: "Main navigation",
-    sectionNames: ["Services", "About", "Contact"],
+    sectionNames: ["Services", "Approach", "About", "Contact"],
     alternateLocale: "de",
     alternateLanguage: "Deutsch",
   },
@@ -82,10 +88,13 @@ for (const {
     heroTitle: "Webanwendungen, Automatisierung und Schnittstellen.",
     heroDescription: "Ich entwickle Websites und interne Anwendungen, automatisiere wiederkehrende Aufgaben und verbinde bestehende Systeme. Vom ersten Gespräch bis zur Umsetzung arbeiten Sie direkt mit mir zusammen.",
     serviceTitles: ["Webentwicklung", "KI & Automatisierung", "Backend & Integrationen"],
+    stageTitles: ["Besprechen", "Planen", "Entwickeln", "Übergeben"],
+    supportTitle: "Wartung & laufende Betreuung",
+    education: "TUM · B.Sc. Informatik (laufend)",
     navigationName: "Sprache",
     menuLabel: "Menü",
     sectionNavigationName: "Hauptnavigation",
-    sectionNames: ["Leistungen", "Über mich", "Kontakt"],
+    sectionNames: ["Leistungen", "Arbeitsweise", "Über mich", "Kontakt"],
     alternateLocale: "en",
     alternateLanguage: "English",
   },
@@ -99,7 +108,13 @@ for (const {
     await expect(main.getByText(heroEyebrow, { exact: true })).toBeVisible();
     await expect(main.getByRole("heading", { name: heroTitle, level: 1 })).toBeVisible();
     await expect(main.getByText(heroDescription, { exact: true })).toBeVisible();
-    await expect(main.getByRole("heading", { level: 3 })).toHaveText(serviceTitles);
+    await expect(main.locator("#services").getByRole("heading", { level: 3 })).toHaveText(serviceTitles);
+    const approach = main.locator("#approach");
+    await expect(approach.getByRole("list").getByRole("heading", { level: 3 })).toHaveText(stageTitles);
+    await expect(approach.getByRole("heading", { name: supportTitle, level: 3 })).toBeVisible();
+    const about = main.locator("#about");
+    await expect(about.getByRole("heading", { name: "Imre Palóczi", level: 3 })).toBeVisible();
+    await expect(about.getByText(education, { exact: true })).toBeVisible();
     await expect(page).toHaveTitle(`Static Affairs | ${description}`);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",
@@ -107,7 +122,7 @@ for (const {
     );
   });
 
-  for (const width of [320, 390]) {
+  for (const width of [320, 390, 1024, 1920]) {
     test(`/${locale} keeps enlarged text and language links usable at ${width}px`, async ({
       page,
     }) => {
@@ -119,7 +134,7 @@ for (const {
       const menu = page.getByRole("button", { name: menuLabel, exact: true });
       const text = [
         page.getByRole("banner").getByRole("link", { name: "Static Affairs", exact: true }),
-        ...(await page.getByRole("main").locator("h1, h2, h3, p, a").all()),
+        ...(await page.getByRole("main").locator("h1, h2, h3, p, a, dt, dd, ol li > span").all()),
         navigation.getByRole("link", { name: "English", exact: true }),
         navigation.getByRole("link", { name: "Deutsch", exact: true }),
       ];
@@ -238,7 +253,7 @@ test.describe("language switching without JavaScript", () => {
     await expect(germanLink).toHaveAttribute("lang", "de");
     await expect(germanLink).toHaveAttribute("hreflang", "de");
 
-    for (const name of ["Skip to main content", "Static Affairs", "Services", "About", "Contact"]) {
+    for (const name of ["Skip to main content", "Static Affairs", "Services", "Approach", "About", "Contact"]) {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
     }
@@ -263,7 +278,7 @@ test.describe("language switching without JavaScript", () => {
     await expect(returnLink).toHaveAttribute("lang", "en");
     await expect(returnLink).toHaveAttribute("hreflang", "en");
 
-    for (const name of ["Zum Hauptinhalt springen", "Static Affairs", "Leistungen", "Über mich", "Kontakt", "English"]) {
+    for (const name of ["Zum Hauptinhalt springen", "Static Affairs", "Leistungen", "Arbeitsweise", "Über mich", "Kontakt", "English"]) {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
     }

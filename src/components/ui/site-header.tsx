@@ -6,8 +6,8 @@ function SectionNavigation({ locale }: { locale: Locale }) {
 
   return (
     <nav aria-label={messages.sectionNavigationLabel}>
-      <ul className="flex flex-col gap-1 md:flex-row md:flex-wrap">
-        {(["services", "about", "contact"] as const).map((section) => (
+      <ul className="flex flex-col gap-1 header-wide:flex-row header-wide:flex-wrap">
+        {(["services", "approach", "about", "contact"] as const).map((section) => (
           <li key={section}>
             <a
               href={`/${locale}#${section}`}
@@ -33,37 +33,39 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       >
         {messages.skipLinkLabel}
       </a>
-      <div className="page-container flex flex-wrap items-center gap-x-[8px] gap-y-[12px] py-[12px] wrap-anywhere md:gap-x-[24px] md:py-[16px]">
-        <a
-          href={`/${locale}`}
-          className="me-auto flex min-h-11 items-center text-lg font-semibold text-foreground no-underline hover:text-primary-hover"
-        >
-          Static Affairs
-        </a>
-        <div id="desktop-navigation" className="hidden md:block noscript:block noscript:max-md:basis-full">
-          <SectionNavigation locale={locale} />
+      <div className="page-container @container/site-header">
+        <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[12px] py-[12px] wrap-anywhere header-wide:gap-x-[24px] header-wide:py-[16px]">
+          <a
+            href={`/${locale}`}
+            className="me-auto flex min-h-11 items-center text-lg font-semibold text-foreground no-underline hover:text-primary-hover"
+          >
+            Static Affairs
+          </a>
+          <div id="desktop-navigation" className="hidden noscript:block noscript:basis-full header-wide:block header-wide:noscript:basis-auto">
+            <SectionNavigation locale={locale} />
+          </div>
+          <nav aria-label={messages.languageNavigationLabel}>
+            <ul className="flex gap-[4px]">
+              {locales.map((language) => (
+                <li key={language}>
+                  <a
+                    href={`/${language}`}
+                    hrefLang={language}
+                    lang={language}
+                    aria-label={dictionaries[language].languageName}
+                    aria-current={language === locale ? "page" : undefined}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-1 text-sm font-medium text-foreground uppercase no-underline hover:bg-surface-muted hover:text-primary-hover aria-[current=page]:bg-surface-tint aria-[current=page]:font-semibold aria-[current=page]:underline"
+                  >
+                    {language}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <MobileNavigation label={messages.menuLabel}>
+            <SectionNavigation locale={locale} />
+          </MobileNavigation>
         </div>
-        <nav aria-label={messages.languageNavigationLabel}>
-          <ul className="flex gap-[4px]">
-            {locales.map((language) => (
-              <li key={language}>
-                <a
-                  href={`/${language}`}
-                  hrefLang={language}
-                  lang={language}
-                  aria-label={dictionaries[language].languageName}
-                  aria-current={language === locale ? "page" : undefined}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-1 text-sm font-medium text-foreground uppercase no-underline hover:bg-surface-muted hover:text-primary-hover aria-[current=page]:bg-surface-tint aria-[current=page]:font-semibold aria-[current=page]:underline"
-                >
-                  {language}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <MobileNavigation label={messages.menuLabel}>
-          <SectionNavigation locale={locale} />
-        </MobileNavigation>
       </div>
     </header>
   );

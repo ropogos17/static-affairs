@@ -39,11 +39,27 @@ changes or dependency decisions.
 
 ## Development checks
 
-- Use Node.js `>=22.13.0 <23` and install locked dependencies with `npm ci`.
+- Use Node.js `>=22.13.0 <23`. When installation is required, use `npm ci`.
 - Start the local app with `npm run dev`.
-- Before handing off a code change, run `npm run lint`,
-  `npm run typecheck`, and `npm run build`. For user-facing changes,
-  open the affected route and exercise the changed behavior.
+- The baseline checks are `npm run lint`, `npm run typecheck`, and
+  `npm run build`. For user-facing changes, open the affected route and
+  exercise the changed behavior.
+
+## Development efficiency
+
+- Scale planning, implementation and verification to the task's complexity and
+  risk. Implement straightforward changes directly and read only relevant docs.
+- Reuse installed dependencies, browser binaries and existing tooling.
+  Reinstall dependencies only when required.
+- Prefer targeted local tests for small changes and rely on hosted CI for the
+  full suite when appropriate. For routine visual changes, check representative
+  mobile and desktop widths. Expand verification for changes affecting routing,
+  accessibility, responsive behavior, security or architecture.
+- Avoid redundant builds, repeated checks and unnecessary review cycles.
+  Diagnose setup failures before retrying and report blockers that cannot be
+  resolved efficiently.
+- Keep final reports concise and evidence-based. Preserve correctness and test
+  rigor regardless of time pressure.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

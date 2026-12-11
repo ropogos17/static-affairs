@@ -30,9 +30,44 @@
       }
     }
   },
+  "approach": {
+    "title": "Arbeitsweise",
+    "eyebrow": "So arbeite ich",
+    "heading": "Vom ersten Gespräch bis zur Übergabe.",
+    "stages": {
+      "discuss": {
+        "title": "Besprechen",
+        "description": "Wir sprechen über Ihre Idee, Ihre Anforderungen und Ihre Ziele."
+      },
+      "plan": {
+        "title": "Planen",
+        "description": "Ich lege den Umfang fest, schlage eine Lösung vor und erstelle ein Angebot für Ihr Projekt."
+      },
+      "develop": {
+        "title": "Entwickeln",
+        "description": "Ich setze die Lösung um und halte Sie über den Fortschritt auf dem Laufenden."
+      },
+      "deliver": {
+        "title": "Übergeben",
+        "description": "Ich teste die Software, dokumentiere sie bei Bedarf und übergebe sie Ihnen."
+      }
+    },
+    "support": {
+      "title": "Wartung & laufende Betreuung",
+      "description": "Updates, Fehlerbehebungen und Weiterentwicklung können Sie separat mit mir vereinbaren."
+    }
+  },
   "about": {
     "title": "Über mich",
-    "description": "Ich arbeite selbstständig als freiberuflicher Softwareentwickler."
+    "heading": "Der Entwickler hinter Static Affairs.",
+    "description": "Ich bin freiberuflicher Softwareentwickler in München und studiere Informatik an der Technischen Universität München. Mit Static Affairs entwickle ich individuelle Software in direkter Zusammenarbeit mit Unternehmen und Privatpersonen.",
+    "details": {
+      "location": { "label": "Standort", "value": "München, Deutschland" },
+      "collaboration": { "label": "Zusammenarbeit", "value": "Überwiegend remote · persönliche Treffen nach Absprache" },
+      "languages": { "label": "Sprachen", "value": "Deutsch · Englisch · Ungarisch" },
+      "education": { "label": "Studium", "value": "TUM · B.Sc. Informatik (laufend)" }
+    },
+    "technologies": "Ausgewählte Technologien"
   },
   "contact": {
     "title": "Kontakt",

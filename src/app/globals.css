@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Use the available content width and scale the threshold with text size. */
+@custom-variant header-wide {
+  @container site-header (width >= 52em) {
+    @slot;
+  }
+}
+
 @theme static {
   --color-background: #f9fbfc;
   --color-foreground: #16232b;
