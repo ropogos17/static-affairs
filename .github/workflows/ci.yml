@@ -47,7 +47,8 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        indexing: [preview, enabled]
+        # The publish job smoke-tests the repository-configured image on main.
+        indexing: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'ropogos17/static-affairs' && '["enabled"]' || '["preview","enabled"]') }}
     env:
       SITE_INDEXING_ENABLED: ${{ matrix.indexing == 'enabled' && 'true' || '' }}
       SITE_ORIGIN: ${{ matrix.indexing == 'enabled' && 'https://static-affairs.example' || '' }}
@@ -58,44 +59,106 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
       - name: Build and start the standalone container
         run: docker compose up --build --wait --wait-timeout 60
 
       - name: Smoke test the container
+        run: node --experimental-strip-types .github/scripts/docker-smoke.mjs
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop the container
+        if: always()
+        run: docker compose down
+
+  publish:
+    needs: [verify, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'ropogos17/static-affairs'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      COMPOSE_FILE: compose.yaml:.github/compose.publish.yaml
+      IMAGE_NAME: ghcr.io/ropogos17/static-affairs
+      NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+      NEXT_PUBLIC_BOOKING_URL: ${{ vars.NEXT_PUBLIC_BOOKING_URL }}
+      SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+      SITE_INDEXING_ENABLED: ${{ vars.SITE_INDEXING_ENABLED || 'false' }}
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+      image: ${{ steps.push.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Build and start the release image
+        run: |
+          docker compose build web
+          docker compose up --no-build --pull never --wait --wait-timeout 60
+
+      - name: Smoke test the release image
+        run: node --experimental-strip-types .github/scripts/docker-smoke.mjs
+
+      - name: Check existing package visibility
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
+          response="$RUNNER_TEMP/ghcr-package.json"
+          status=$(curl --silent --show-error --retry 2 --max-time 10 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --output "$response" --write-out '%{http_code}' \
+            "$GITHUB_API_URL/users/ropogos17/packages/container/static-affairs")
+          case "$status" in
+            200)
+              if ! jq -e '.visibility == "private"' "$response" > /dev/null; then
+                echo '::error::The existing GHCR package must be private.'
+                exit 1
+              fi
+              ;;
+            404) ;; # GHCR creates a private package on first publication.
+            *)
+              echo "::error::Unable to verify GHCR package visibility (HTTP $status)."
+              exit 1
+              ;;
+          esac
+
+      - name: Push the tested image to GHCR
+        id: push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          tag="$IMAGE_NAME:$GITHUB_SHA"
           container=$(docker compose ps -q web)
-          settings=$(docker inspect --format '{{.HostConfig.Memory}} {{.HostConfig.RestartPolicy.Name}}' "$container")
-          test "$settings" = '536870912 unless-stopped'
-          test "$(docker compose exec -T web id -u)" -gt 0
-          test "$(docker compose port web 3000)" = '127.0.0.1:3100'
+          running_image=$(docker inspect --format '{{.Image}}' "$container")
+          tagged_image=$(docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' "$tag")
+          test "$tagged_image" = "$running_image linux/amd64"
 
-          base_url=http://127.0.0.1:3100
-          redirect=$(curl -fsS --max-time 10 -o /dev/null -w '%{http_code} %{redirect_url}' "$base_url/")
-          test "$redirect" = "308 $base_url/en"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          push_log="$RUNNER_TEMP/ghcr-push.log"
+          docker push "$tag" | tee "$push_log"
+          digest=$(sed -nE 's/^.*digest: (sha256:[0-9a-f]{64}) size: [0-9]+$/\1/p' "$push_log")
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
 
-          english=$(curl -fsS --max-time 10 "$base_url/en")
-          german=$(curl -fsS --max-time 10 "$base_url/de")
-          sitemap=$(curl -fsS --max-time 10 "$base_url/sitemap.xml")
-          robots=$(curl -fsS --max-time 10 "$base_url/robots.txt")
-          grep -Fq '<html lang="en"' <<< "$english"
-          grep -Fq '<html lang="de"' <<< "$german"
-
-          stylesheet='/_next/static/[^"[:space:]]+\.css'
-          [[ $english =~ $stylesheet ]]
-          curl -fsS --max-time 10 -o /dev/null "$base_url${BASH_REMATCH[0]}"
-
-          if [[ $SITE_INDEXING_ENABLED == true ]]; then
-            grep -Fq '<meta name="robots" content="index, follow"' <<< "$english"
-            grep -Fq "rel=\"canonical\" href=\"$SITE_ORIGIN/en\"" <<< "$english"
-            grep -Fq "href=\"mailto:$NEXT_PUBLIC_CONTACT_EMAIL\"" <<< "$english"
-            grep -Fq "href=\"$NEXT_PUBLIC_BOOKING_URL\"" <<< "$english"
-            grep -Fq "<loc>$SITE_ORIGIN/en</loc>" <<< "$sitemap"
-            grep -Fq "Sitemap: $SITE_ORIGIN/sitemap.xml" <<< "$robots"
-          else
-            grep -Fq '<meta name="robots" content="noindex, follow"' <<< "$english"
-            [[ $english != *'rel="canonical"'* && $sitemap != *'<loc>'* && $robots != *'Sitemap:'* ]]
-          fi
+          printf 'digest=%s\nimage=%s@%s\n' "$digest" "$IMAGE_NAME" "$digest" >> "$GITHUB_OUTPUT"
+          printf 'Published `%s`\n\nDigest reference `%s@%s`\n' "$tag" "$IMAGE_NAME" "$digest" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Show container logs on failure
         if: failure()

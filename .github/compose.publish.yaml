@@ -1,0 +1,7 @@
+services:
+  web:
+    image: "${IMAGE_NAME}:${GITHUB_SHA}"
+    build:
+      labels:
+        org.opencontainers.image.source: "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+        org.opencontainers.image.revision: "${GITHUB_SHA}"

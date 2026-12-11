@@ -98,6 +98,33 @@ files. Keep private files outside the application source and asset directories.
 Use `docker compose logs -f web` to follow logs and `docker compose down` to
 stop and remove the service.
 
+### GitHub Container Registry
+
+After the verification and Docker CI jobs pass on a push to `main`, the
+publishing job builds the `linux/amd64` image, starts it with Compose, and
+smoke-tests that same image before pushing it to `ghcr.io/ropogos17/static-affairs`.
+Each push uses the full commit SHA as the tag and sets the OCI source and
+revision labels. The job summary and outputs include the registry digest and
+digest-pinned image reference.
+
+Set public build configuration in **Settings → Secrets and variables → Actions
+→ Variables** for the GitHub repository.
+
+| Repository variable | When to set it |
+| --- | --- |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Set to the approved public address to enable email contact. |
+| `NEXT_PUBLIC_BOOKING_URL` | Set to the approved HTTPS booking URL to enable booking. |
+| `SITE_ORIGIN` | Required for indexing. Use the approved HTTPS origin. |
+| `SITE_INDEXING_ENABLED` | Defaults to `false`. Set to exactly `true` to opt in after approving the production origin. |
+
+These values are built into the image. A configuration change takes effect in
+the next image built with the updated variables.
+
+GHCR creates the package with **Private** visibility on first publication. Keep
+that visibility in **Package settings**. If the private package already exists,
+grant `ropogos17/static-affairs` write access under **Manage Actions access** so
+the workflow's `GITHUB_TOKEN` can publish. [GitHub Container Registry documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+
 ## Deployment security and privacy
 
 See the [deployment checklist](docs/SECURITY.md) for response headers, CSP,
@@ -136,10 +163,12 @@ runs the smoke suite.
 CI checks both indexing modes and uses reserved test domains for the configured
 contact links.
 
-A separate Docker job builds and starts the Compose service in both indexing
-modes. It checks container health, the runtime user, the memory and restart
-settings, the loopback binding, localized pages, a static asset, and the rendered
-SEO and contact settings.
+The Docker job smoke-tests both indexing modes on pull requests. On `main`, it
+checks the indexing-enabled fixture, and the publishing job reuses the same
+smoke test against the repository-configured release image. The test checks
+container health, the runtime user, the memory and restart settings, the
+loopback binding, localized pages, a static asset, and the rendered SEO and
+contact settings.
 
 ## Project layout
 
