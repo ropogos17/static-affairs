@@ -1,4 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { getVisibleProjects } from "../content/projects";
+
+const hasPublishedWork = getVisibleProjects("production").length > 0;
 
 async function expectVisibleFocus(locator: Locator) {
   await expect(locator).toBeFocused();
@@ -34,6 +37,7 @@ for (const {
   skipLabel,
   languageLabel,
   sections,
+  workName,
   approachLabel,
   heroLinks,
   otherLocale,
@@ -46,6 +50,7 @@ for (const {
     skipLabel: "Skip to main content",
     languageLabel: "Language",
     sections: ["Services", "Approach", "About", "Contact"],
+    workName: "Work",
     approachLabel: "How I work",
     heroLinks: ["Discuss your project", "Explore services"],
     otherLocale: "de",
@@ -58,12 +63,17 @@ for (const {
     skipLabel: "Zum Hauptinhalt springen",
     languageLabel: "Sprache",
     sections: ["Leistungen", "Arbeitsweise", "Über mich", "Kontakt"],
+    workName: "Projekte",
     approachLabel: "So arbeite ich",
     heroLinks: ["Projekt besprechen", "Leistungen entdecken"],
     otherLocale: "en",
     otherLanguage: "English",
   },
 ]) {
+  const navigationNames = hasPublishedWork
+    ? [sections[0], workName, ...sections.slice(1)]
+    : sections;
+
   test(`/${locale} desktop header reaches each localized section`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/${locale}`);
@@ -75,7 +85,7 @@ for (const {
     await expect(page).toHaveURL(`/${locale}#main-content`);
 
     const navigation = page.getByRole("navigation", { name: navigationLabel });
-    await expect(navigation.getByRole("link")).toHaveText(sections);
+    await expect(navigation.getByRole("link")).toHaveText(navigationNames);
     await expect(page.getByRole("button", { name: menuLabel })).toHaveCount(0);
 
     for (const [index, hash] of ["services", "approach", "about", "contact"].entries()) {
@@ -124,8 +134,8 @@ for (const {
     await page.keyboard.press("Enter");
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await page.keyboard.press("Enter");
-    await expect(navigation.getByRole("link")).toHaveText(sections);
-    for (const section of sections) {
+    await expect(navigation.getByRole("link")).toHaveText(navigationNames);
+    for (const section of navigationNames) {
       await page.keyboard.press("Tab");
       await expectVisibleFocus(navigation.getByRole("link", { name: section, exact: true }));
     }
@@ -175,8 +185,8 @@ for (const {
 
     await toggle.focus();
     await page.keyboard.press("Enter");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    const approachTabs = navigationNames.indexOf(sections[1]) + 1;
+    for (let tab = 0; tab < approachTabs; tab++) await page.keyboard.press("Tab");
     await expectVisibleFocus(navigation.getByRole("link", { name: sections[1], exact: true }));
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(`/${locale}#approach`);
@@ -235,8 +245,9 @@ for (const {
     await expectVisibleFocus(toggle);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
-    for (const [link, tabs] of [[approach, 2], [about, 3]] as const) {
+    for (const [link, name] of [[approach, sections[1]], [about, sections[2]]] as const) {
       await page.keyboard.press("Enter");
+      const tabs = navigationNames.indexOf(name) + 1;
       for (let tab = 0; tab < tabs; tab++) await page.keyboard.press("Tab");
       await expectVisibleFocus(link);
       await page.setViewportSize({ width: breakpoint, height: 900 });

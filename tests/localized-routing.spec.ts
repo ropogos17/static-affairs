@@ -1,4 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { getVisibleProjects } from "../content/projects";
+
+const hasPublishedWork = getVisibleProjects("production").length > 0;
 
 async function expectUnclippedText(locator: Locator) {
   await expect(locator).toBeVisible();
@@ -61,6 +64,7 @@ for (const {
   menuLabel,
   sectionNavigationName,
   sectionNames,
+  workName,
   alternateLocale,
   alternateLanguage,
 } of [
@@ -78,6 +82,7 @@ for (const {
     menuLabel: "Menu",
     sectionNavigationName: "Main navigation",
     sectionNames: ["Services", "Approach", "About", "Contact"],
+    workName: "Work",
     alternateLocale: "de",
     alternateLanguage: "Deutsch",
   },
@@ -95,10 +100,15 @@ for (const {
     menuLabel: "Menü",
     sectionNavigationName: "Hauptnavigation",
     sectionNames: ["Leistungen", "Arbeitsweise", "Über mich", "Kontakt"],
+    workName: "Projekte",
     alternateLocale: "en",
     alternateLanguage: "English",
   },
 ]) {
+  const navigationNames = hasPublishedWork
+    ? [sectionNames[0], workName, ...sectionNames.slice(1)]
+    : sectionNames;
+
   test(`/${locale} renders localized content and metadata`, async ({ page }) => {
     const response = await page.goto(`/${locale}`);
 
@@ -161,8 +171,8 @@ for (const {
             await expect(menu).toHaveAttribute("aria-expanded", String(expanded));
             const sectionLinks = sectionNavigation.getByRole("link");
             if (expanded) {
-              await expect(sectionLinks).toHaveText(sectionNames);
-              for (const name of sectionNames) {
+              await expect(sectionLinks).toHaveText(navigationNames);
+              for (const name of navigationNames) {
                 await expect(sectionNavigation.getByRole("link", { name, exact: true })).toBeVisible();
               }
             } else {

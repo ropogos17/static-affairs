@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { getLocale, locales } from "./dictionaries";
 import "../globals.css";
@@ -21,6 +22,10 @@ const geistMono = localFont({
 });
 
 export const dynamicParams = false;
+
+export const metadata: Metadata = {
+  robots: process.env.NODE_ENV === "development" ? { index: false, follow: false } : undefined,
+};
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));

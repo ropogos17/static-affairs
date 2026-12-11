@@ -14,6 +14,18 @@ npm run dev
 Open [localhost:3000](http://localhost:3000) to load the English homepage, or
 [localhost:3000/de](http://localhost:3000/de) for German.
 
+## Project showcase
+
+Edit the project records in `content/projects/index.ts`. All four initial
+entries are drafts and appear in Selected Work and the localized Work pages
+when running `npm run dev`. Set an entry’s `publication` to `"published"`
+after approval, then rebuild to include it in production. Project completion
+status is tracked independently.
+
+Descriptions and link labels can be supplied in English and German. Add
+approved images under `public/projects/` with their dimensions and localized
+alt text in the project record.
+
 ## Public contact configuration
 
 Set `NEXT_PUBLIC_CONTACT_EMAIL` to the approved public email address and
@@ -61,5 +73,5 @@ runs the smoke suite.
 - `src/app/` contains App Router files and global styles.
 - `src/components/` is reserved for shared UI, page sections, and component helpers.
 - `messages/` contains the English and German translation dictionaries.
-- `content/projects/` is reserved for project entries.
+- `content/projects/` contains the typed project entries.
 - `public/cv/` and `public/projects/` are reserved for public assets.
