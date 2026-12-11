@@ -45,21 +45,24 @@ changes or dependency decisions.
   `npm run build`. For user-facing changes, open the affected route and
   exercise the changed behavior.
 
-## Development efficiency
+## Default execution workflow
 
-- Scale planning, implementation and verification to the task's complexity and
-  risk. Implement straightforward changes directly and read only relevant docs.
-- Reuse installed dependencies, browser binaries and existing tooling.
-  Reinstall dependencies only when required.
-- Prefer targeted local tests for small changes and rely on hosted CI for the
-  full suite when appropriate. For routine visual changes, check representative
-  mobile and desktop widths. Expand verification for changes affecting routing,
-  accessibility, responsive behavior, security or architecture.
-- Avoid redundant builds, repeated checks and unnecessary review cycles.
-  Diagnose setup failures before retrying and report blockers that cannot be
-  resolved efficiently.
-- Keep final reports concise and evidence-based. Preserve correctness and test
-  rigor regardless of time pressure.
+For routine implementation tasks:
+
+- Implement directly. No separate planning phase.
+- Read only files necessary for the requested change.
+- Reuse the installed development environment.
+- Run lint and typecheck once after implementation.
+- Delegate production builds and Playwright execution to hosted CI.
+- Add or update relevant tests, but do not execute them locally unless explicitly requested.
+- Do not launch browsers, capture screenshots, install browser binaries, start development servers or troubleshoot sandbox restrictions unless explicitly requested.
+- If a required command is blocked by the environment, report the blocker instead of repeatedly attempting workarounds.
+- Stop after implementation and the required checks.
+- Report changes, verification results and limitations in a maximum of five concise bullets.
+
+For complex, security-sensitive or architectural changes, expand verification as necessary.
+
+Explicit task instructions take precedence over this default workflow.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

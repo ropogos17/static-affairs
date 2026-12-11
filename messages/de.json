@@ -71,6 +71,16 @@
   },
   "contact": {
     "title": "Kontakt",
-    "description": "Die Kontaktdaten werden hier ergänzt. Bitte geben Sie bei einer Projektanfrage Ihren Namen, Ihre E-Mail-Adresse und eine kurze Projektbeschreibung an."
+    "description": "Erzählen Sie mir von Ihrem Vorhaben. In einem Erstgespräch klären wir, was Sie erreichen möchten und wie ich Sie unterstützen kann.",
+    "bookingLink": "Erstgespräch buchen",
+    "emailConsultationLink": "Erstgespräch per E-Mail anfragen",
+    "emailGuidance": "Bitte geben Sie in Ihrer Nachricht Ihren Namen, Ihre E-Mail-Adresse und eine kurze Beschreibung Ihres Projekts an.",
+    "consultationTitle": "Erstgespräch",
+    "details": [
+      { "label": "Dauer", "value": "30 Minuten" },
+      { "label": "Format", "value": "Online" },
+      { "label": "Kosten", "value": "Kostenlos" },
+      { "label": "Verbindlichkeit", "value": "Unverbindlich" }
+    ]
   }
 }

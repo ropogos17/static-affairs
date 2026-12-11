@@ -14,6 +14,17 @@ npm run dev
 Open [localhost:3000](http://localhost:3000) to load the English homepage, or
 [localhost:3000/de](http://localhost:3000/de) for German.
 
+## Public contact configuration
+
+Set `NEXT_PUBLIC_CONTACT_EMAIL` to the approved public email address and
+`NEXT_PUBLIC_BOOKING_URL` to the approved external booking URL in `.env.local`
+for local development or in the deployment's build environment. Set only the
+email address for an email-only launch. Unset values hide the corresponding
+actions. Rebuild the deployment when these values change.
+
+Before enabling booking, verify that the provider requests the visitor’s name,
+email address, and a short project description in both languages.
+
 ## Verification
 
 ```sh
@@ -25,6 +36,8 @@ npm run test:e2e
 ```
 
 The Chromium smoke suite starts the production build on `127.0.0.1:3100`.
+When testing configured contact actions, pass the same public contact
+environment variables to the build and smoke test commands.
 On Linux, use `npx playwright install --with-deps chromium` to install browser
 system dependencies as well.
 

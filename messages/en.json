@@ -71,6 +71,16 @@
   },
   "contact": {
     "title": "Contact",
-    "description": "Contact details will be added here. For a project inquiry, please include your name, email address and a short project description."
+    "description": "Tell me what you’re working on. In an introductory call, we can talk through your goals and how I can help.",
+    "bookingLink": "Book an introductory call",
+    "emailConsultationLink": "Request an introductory call by email",
+    "emailGuidance": "Please include your name, email address and a short project description in your message.",
+    "consultationTitle": "Introductory consultation",
+    "details": [
+      { "label": "Duration", "value": "30 minutes" },
+      { "label": "Format", "value": "Online" },
+      { "label": "Cost", "value": "Free of charge" },
+      { "label": "Commitment", "value": "No obligation" }
+    ]
   }
 }
