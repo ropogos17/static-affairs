@@ -10,22 +10,27 @@ Verify the public responses through the chosen host or CDN, including redirects
 and errors. If the deployment serves a static export, configure the equivalent
 headers in the hosting layer because `next.config.ts` headers require a server.
 
-The app currently leaves CSP to deployment. The existing prerendered HTML
-contains inline Next.js bootstrap and React Server Component payload scripts.
-A `script-src 'self'` policy would block those scripts and can break hydration
-and navigation. Request-specific nonces require dynamic rendering. Experimental
-Next.js Subresource Integrity can protect bundled scripts, and the inline blocks
-still need explicit authorization. [Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy)
+Phase one of CSP uses `Content-Security-Policy-Report-Only` on the same
+catch-all route in `next.config.ts` when `NODE_ENV=production`. This includes
+production builds served as previews and standalone Docker builds. The policy
+defaults to denying resources and permits same-origin scripts, stylesheets,
+images, fonts, and connections. It disallows inline scripts, `eval`, inline
+styles, frames, objects, base URLs, and form submissions. The existing
+`X-Frame-Options: DENY` continues to block framing.
 
-For deployment, evaluate build-time hashes for the exact inline scripts emitted
-by each production page, including error pages. Deliver the matching policy with
-each build and keep it in sync with cached HTML during rollouts. Start with
-`Content-Security-Policy-Report-Only` on staging and verify hydration, locale
-navigation, mobile navigation, fonts and images before enforcing it. Scope
-resource directives to the sources each page needs and include
-`frame-ancestors 'none'` to match `X-Frame-Options`. Keep blanket script allowances
-such as `'unsafe-inline'` and `'unsafe-eval'` out of the production policy. Review
-the privacy and retention of any CSP reports before enabling collection.
+Expect violations from inline Next.js bootstrap and React Server Component
+payload scripts in prerendered HTML, plus inline styles in the default 404
+page. Project images can also generate inline styles when published. The
+report-only policy lets these resources run or render, preserving hydration
+and navigation. Inspect violations locally in browser developer tools on a
+production build. The policy has no reporting endpoint for centralized
+collection. [CSP violation reporting](https://www.w3.org/TR/CSP/#report-violation)
+
+Before enabling enforcement, verify hydration, locale navigation, mobile
+navigation, fonts, images, and error pages with the candidate policy. Evaluate
+build-time hashes for the exact inline scripts emitted by each page and keep
+any build-specific policy in sync with cached HTML during rollouts. Review the
+privacy and retention of any CSP reports before enabling collection.
 
 ## HTTPS and HSTS
 

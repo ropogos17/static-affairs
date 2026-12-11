@@ -45,6 +45,20 @@ test("public contact email accepts a single address without mailto parameters", 
 });
 
 test("public responses carry security headers and omit framework and cookie headers", async ({ request }) => {
+  const expectedReportOnlyPolicy = [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self'",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join("; ");
+
   for (const [path, status] of [["/", 308], ["/en", 200], ["/de", 200], ["/robots.txt", 200], ["/fr", 404]] as const) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(status);
@@ -54,6 +68,8 @@ test("public responses carry security headers and omit framework and cookie head
     expect(headers["permissions-policy"], path)
       .toBe("camera=(), display-capture=(), geolocation=(), microphone=(), payment=(), usb=()");
     expect(headers["x-frame-options"], path).toBe("DENY");
+    expect(headers["content-security-policy-report-only"], path).toBe(expectedReportOnlyPolicy);
+    expect(headers["content-security-policy"], path).toBeUndefined();
     expect(headers["x-powered-by"], path).toBeUndefined();
     expect(headers["set-cookie"], path).toBeUndefined();
   }
