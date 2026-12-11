@@ -1,0 +1,8 @@
+#!/bin/bash -p
+set -euo pipefail
+
+# sshd executes the forced command through this account's login shell.
+[[ $# == 2 && $1 == -c && $2 == static-affairs-deploy ]] || exit 1
+request=${SSH_ORIGINAL_COMMAND-}
+[[ -n $request && ${#request} -lt 160 && $request != *$'\n'* ]] || exit 1
+printf '%s\n' "$request" | /usr/bin/sudo -n -- /usr/local/sbin/static-affairs-deploy
