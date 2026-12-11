@@ -135,6 +135,7 @@ for (const {
       const text = [
         page.getByRole("banner").getByRole("link", { name: "Static Affairs", exact: true }),
         ...(await page.getByRole("main").locator("h1, h2, h3, p, a, dt, dd, ol li > span").all()),
+        ...(await page.getByRole("contentinfo").locator("p, a").all()),
         navigation.getByRole("link", { name: "English", exact: true }),
         navigation.getByRole("link", { name: "Deutsch", exact: true }),
       ];
@@ -255,7 +256,7 @@ test.describe("language switching without JavaScript", () => {
 
     for (const name of ["Skip to main content", "Static Affairs", "Services", "Approach", "About", "Contact"]) {
       await page.keyboard.press("Tab");
-      await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
+      await expect(page.getByRole("banner").getByRole("link", { name, exact: true })).toBeFocused();
     }
     await page.keyboard.press("Tab");
     await expect(englishLink).toBeFocused();
@@ -280,7 +281,7 @@ test.describe("language switching without JavaScript", () => {
 
     for (const name of ["Zum Hauptinhalt springen", "Static Affairs", "Leistungen", "Arbeitsweise", "Über mich", "Kontakt", "English"]) {
       await page.keyboard.press("Tab");
-      await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
+      await expect(page.getByRole("banner").getByRole("link", { name, exact: true })).toBeFocused();
     }
     await expect(returnLink).toBeFocused();
     await page.keyboard.press("Enter");
