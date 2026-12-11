@@ -42,3 +42,65 @@ jobs:
             env "$omitted=" npm run build
             env "$omitted=" npm run test:e2e -- contact.spec.ts
           done
+
+  docker:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        indexing: [preview, enabled]
+    env:
+      SITE_INDEXING_ENABLED: ${{ matrix.indexing == 'enabled' && 'true' || '' }}
+      SITE_ORIGIN: ${{ matrix.indexing == 'enabled' && 'https://static-affairs.example' || '' }}
+      NEXT_PUBLIC_CONTACT_EMAIL: ${{ matrix.indexing == 'enabled' && 'hello@static-affairs.example' || '' }}
+      NEXT_PUBLIC_BOOKING_URL: ${{ matrix.indexing == 'enabled' && 'https://booking.example/intro' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and start the standalone container
+        run: docker compose up --build --wait --wait-timeout 60
+
+      - name: Smoke test the container
+        shell: bash
+        run: |
+          container=$(docker compose ps -q web)
+          settings=$(docker inspect --format '{{.HostConfig.Memory}} {{.HostConfig.RestartPolicy.Name}}' "$container")
+          test "$settings" = '536870912 unless-stopped'
+          test "$(docker compose exec -T web id -u)" -gt 0
+          test "$(docker compose port web 3000)" = '127.0.0.1:3100'
+
+          base_url=http://127.0.0.1:3100
+          redirect=$(curl -fsS --max-time 10 -o /dev/null -w '%{http_code} %{redirect_url}' "$base_url/")
+          test "$redirect" = "308 $base_url/en"
+
+          english=$(curl -fsS --max-time 10 "$base_url/en")
+          german=$(curl -fsS --max-time 10 "$base_url/de")
+          sitemap=$(curl -fsS --max-time 10 "$base_url/sitemap.xml")
+          robots=$(curl -fsS --max-time 10 "$base_url/robots.txt")
+          grep -Fq '<html lang="en"' <<< "$english"
+          grep -Fq '<html lang="de"' <<< "$german"
+
+          stylesheet='/_next/static/[^"[:space:]]+\.css'
+          [[ $english =~ $stylesheet ]]
+          curl -fsS --max-time 10 -o /dev/null "$base_url${BASH_REMATCH[0]}"
+
+          if [[ $SITE_INDEXING_ENABLED == true ]]; then
+            grep -Fq '<meta name="robots" content="index, follow"' <<< "$english"
+            grep -Fq "rel=\"canonical\" href=\"$SITE_ORIGIN/en\"" <<< "$english"
+            grep -Fq "href=\"mailto:$NEXT_PUBLIC_CONTACT_EMAIL\"" <<< "$english"
+            grep -Fq "href=\"$NEXT_PUBLIC_BOOKING_URL\"" <<< "$english"
+            grep -Fq "<loc>$SITE_ORIGIN/en</loc>" <<< "$sitemap"
+            grep -Fq "Sitemap: $SITE_ORIGIN/sitemap.xml" <<< "$robots"
+          else
+            grep -Fq '<meta name="robots" content="noindex, follow"' <<< "$english"
+            [[ $english != *'rel="canonical"'* && $sitemap != *'<loc>'* && $robots != *'Sitemap:'* ]]
+          fi
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop the container
+        if: always()
+        run: docker compose down
