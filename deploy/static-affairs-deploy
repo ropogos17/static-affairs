@@ -1,0 +1,245 @@
+#!/bin/bash -p
+set -euo pipefail
+
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C HOME=/root COMPOSE_REMOVE_ORPHANS=false
+unset DOCKER_CONTEXT DOCKER_HOST DOCKER_CONFIG COMPOSE_ENV_FILES COMPOSE_DISABLE_ENV_FILE
+umask 077
+
+readonly deploy_dir=/root/static-affairs-deploy
+readonly service=static-affairs
+readonly state_file=.env
+readonly state_header='# Static Affairs release state (managed by static-affairs-deploy)'
+readonly image_pattern='ghcr\.io/ropogos17/static-affairs@sha256:[0-9a-f]{64}'
+readonly run_pattern='[1-9][0-9]{0,11}'
+readonly request_pattern="^deploy ($image_pattern) ($run_pattern)$"
+
+log() { printf '%s\n' "$*" >&2; }
+fail() { log "$*"; exit 1; }
+
+# The sudo rule permits only the no-argument, single-line SSH protocol.
+case $# in
+  0)
+    IFS= read -r -n 160 -t 5 request || fail 'Missing deployment request.'
+    [[ $request =~ $request_pattern ]] || fail 'Invalid deployment request.'
+    operation=deploy
+    target=${BASH_REMATCH[1]}
+    run=${BASH_REMATCH[2]}
+    ;;
+  1|2)
+    operation=$1
+    target=${2-}
+    case "$operation:$#" in
+      init:2|rollback:2)
+        [[ $target =~ ^$image_pattern$ ]] || fail 'Expected a Static Affairs GHCR digest reference.'
+        ;;
+      recover:1|rollback:1) ;;
+      *) fail 'Usage: static-affairs-deploy init IMAGE | rollback [IMAGE] | recover' ;;
+    esac
+    ;;
+  *) fail 'Usage: static-affairs-deploy init IMAGE | rollback [IMAGE] | recover' ;;
+esac
+
+cd "$deploy_dir"
+exec 9>.static-affairs-deploy.lock
+flock -w 5 9 || fail 'Another deployment or recovery holds the lock.'
+
+compose_files=()
+{
+  IFS= read -r project || fail 'Missing Compose project.'
+  [[ $project =~ ^[a-z0-9][a-z0-9_-]*$ ]] || fail 'Invalid Compose project name.'
+  while IFS= read -r file; do
+    [[ $file == "$deploy_dir/"* && -f $file ]] || fail "Invalid Compose file: $file"
+    compose_files+=(--file "$file")
+  done
+} < .static-affairs-compose
+[[ -n ${compose_files[0]-} ]] || fail 'Missing Compose base files.'
+
+docker_command() {
+  local limit=$1
+  shift
+  timeout --kill-after=5s "$limit" docker --host unix:///var/run/docker.sock "$@"
+}
+
+compose() {
+  local image=$1 limit=$2
+  shift 2
+  STATIC_AFFAIRS_IMAGE="$image" docker_command "$limit" compose --project-name "$project" \
+    --project-directory "$deploy_dir" "${compose_files[@]}" "$@"
+}
+
+verify_image_config() {
+  local resolved
+  resolved=$(compose "$1" 10s config --images "$service") &&
+    grep -Fxq -- "$1" <<< "$resolved"
+}
+
+# Keep unrelated dotenv content intact, including comments and multiline values.
+check_env_settings() {
+  awk -v skip="$1" 'NR > skip &&
+    /^[[:space:]]*(export[[:space:]]+)?STATIC_AFFAIRS_(IMAGE|PREVIOUS_IMAGE|RUN_NUMBER|PENDING_IMAGE)([[:space:]:=]|$)/ { exit 1 }' "$state_file"
+}
+
+read_state() {
+  local header image_line previous_line run_line pending_line
+  {
+    IFS= read -r header && IFS= read -r image_line && IFS= read -r previous_line &&
+      IFS= read -r run_line && IFS= read -r pending_line
+  } < "$state_file" || return 1
+  [[ $header == "$state_header" &&
+     $image_line =~ ^STATIC_AFFAIRS_IMAGE=$image_pattern$ &&
+     $previous_line =~ ^STATIC_AFFAIRS_PREVIOUS_IMAGE=($image_pattern)?$ &&
+     $run_line =~ ^STATIC_AFFAIRS_RUN_NUMBER=(0|$run_pattern)$ &&
+     $pending_line =~ ^STATIC_AFFAIRS_PENDING_IMAGE=($image_pattern)?$ ]] &&
+    check_env_settings 5 || return 1
+  active=${image_line#*=}
+  previous=${previous_line#*=}
+  last_run=${run_line#*=}
+  pending=${pending_line#*=}
+}
+
+write_env_contents() {
+  printf '%s\n' "$state_header" "STATIC_AFFAIRS_IMAGE=$active" "STATIC_AFFAIRS_PREVIOUS_IMAGE=$previous" \
+    "STATIC_AFFAIRS_RUN_NUMBER=$last_run" "STATIC_AFFAIRS_PENDING_IMAGE=$pending" || return 1
+  if [[ -e $state_file ]]; then
+    tail -n "+$env_settings_start" "$state_file"
+  fi
+}
+
+write_state() {
+  local temporary
+  temporary=$(mktemp "$state_file.XXXXXX") || return 1
+  if write_env_contents > "$temporary" &&
+    mv -fT -- "$temporary" "$state_file"; then
+    return 0
+  fi
+  rm -f -- "$temporary"
+  return 1
+}
+
+image_id() {
+  local info
+  info=$(docker_command 10s image inspect --format '{{.Os}}/{{.Architecture}} {{.Id}}' "$1") || return 1
+  [[ $info =~ ^linux/amd64\ (sha256:[0-9a-f]{64})$ ]] || return 1
+  printf '%s\n' "${BASH_REMATCH[1]}"
+}
+
+ensure_image() {
+  local image=$1 id
+  if ! id=$(image_id "$image" 2>/dev/null); then
+    docker_command 180s pull --platform linux/amd64 "$image" >&2 || return 1
+    id=$(image_id "$image") || return 1
+  fi
+  printf '%s\n' "$id"
+}
+
+check_health() {
+  local image=$1 expected_id=$2 attempt status container inspected
+  local deadline=$((SECONDS + 60))
+  container=$(compose "$image" 10s ps --status running --quiet "$service") || return 1
+  [[ $container =~ ^[0-9a-f]{12,64}$ ]] || return 1
+  for ((attempt = 1; attempt <= 30 && SECONDS < deadline; attempt++)); do
+    inspected=$(docker_command 3s inspect --format \
+      '{{.Image}} {{.State.Running}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' \
+      "$container") || return 1
+    case "$inspected" in
+      "$expected_id true healthy")
+        if status=$(curl -q --noproxy '*' --connect-timeout 2 --max-time 3 --silent \
+          --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3100/en) &&
+          [[ $status == 200 ]]; then
+          return 0
+        fi
+        ;;
+      "$expected_id true starting"|"$expected_id true unhealthy") ;;
+      *) return 1 ;;
+    esac
+    if (( attempt < 30 && SECONDS < deadline )); then
+      sleep 2
+    fi
+  done
+  return 1
+}
+
+start_release() {
+  verify_image_config "$1" &&
+    compose "$1" 60s up --detach --no-deps --no-build --pull never "$service" &&
+    check_health "$1" "$2"
+}
+
+restore_active() {
+  local id
+  log "Restoring $active"
+  id=$(ensure_image "$active") &&
+    start_release "$active" "$id" || return 1
+  pending=
+  write_state || return 1
+  log "Healthy release restored: $active"
+}
+
+finish_deployment() {
+  local result=$?
+  trap - EXIT
+  trap '' HUP INT TERM
+  if ! read_state; then
+    log 'Cannot read release state. Inspect it and recover on the VPS.'
+    exit 1
+  fi
+  if [[ -n $pending ]]; then
+    log "Release failed or was interrupted: $pending"
+    if ! restore_active; then
+      log 'Rollback failed. Repair the service and run static-affairs-deploy recover.'
+    fi
+    exit 1
+  fi
+  exit "$result"
+}
+
+if [[ $operation == init ]]; then
+  [[ ! -e .static-affairs-release.env ]] || fail 'Migrate existing release state into .env before deploying.'
+  if [[ -e $state_file ]]; then
+    check_env_settings 0 || fail 'Remove existing Static Affairs release assignments from .env before initializing.'
+  fi
+  verify_image_config "$target" || fail 'Configure the Compose service to use STATIC_AFFAIRS_IMAGE.'
+  id=$(ensure_image "$target") || fail "Cannot load baseline image: $target"
+  check_health "$target" "$id" || fail 'The baseline digest must match the healthy running service.'
+  active=$target previous= last_run=0 pending=
+  env_settings_start=1
+  write_state || fail 'Cannot initialize release state.'
+  log "Initialized healthy baseline: $active"
+  exit 0
+fi
+
+read_state || fail 'Missing or invalid release state. Initialize or repair it on the VPS.'
+env_settings_start=6
+if [[ $operation == deploy ]] && (( run < last_run )); then
+  log "Skipping stale workflow run $run (latest accepted run: $last_run)."
+  exit 0
+fi
+
+if [[ $operation == recover || -n $pending ]]; then
+  restore_active || fail 'Recovery failed. Inspect the VPS before retrying.'
+  if [[ $operation == recover ]]; then exit 0; fi
+fi
+
+if [[ $operation == rollback ]]; then
+  target=${target:-$previous}
+  [[ -n $target ]] || fail 'There is no previous healthy release. Supply a known-good digest.'
+else
+  # Record newer requests even if the registry or the release fails later.
+  last_run=$run
+  write_state || fail 'Cannot record workflow run.'
+fi
+
+ensure_image "$active" >/dev/null || fail "Cannot prepare rollback image: $active"
+id=$(ensure_image "$target") || fail "Cannot load target image: $target"
+
+# Keep the last healthy release in state until the new container passes health checks.
+trap finish_deployment EXIT
+trap 'exit 1' HUP INT TERM
+pending=$target
+write_state || fail 'Cannot record pending release.'
+start_release "$target" "$id" || fail "Could not start or verify $target"
+
+if [[ $target != "$active" ]]; then previous=$active; fi
+active=$target pending=
+write_state || fail 'Cannot commit healthy release.'
+log "Healthy release active: $active"

@@ -1,0 +1,1 @@
+static-affairs-ci ALL=(root) NOPASSWD: NOSETENV: /usr/local/sbin/static-affairs-deploy ""

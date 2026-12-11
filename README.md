@@ -125,6 +125,11 @@ that visibility in **Package settings**. If the private package already exists,
 grant `ropogos17/static-affairs` write access under **Manage Actions access** so
 the workflow's `GITHUB_TOKEN` can publish. [GitHub Container Registry documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
 
+### Automated VPS deployment
+
+See the [VPS runbook](docs/DEPLOYMENT.md) for opt-in deployment, server setup,
+rollback and credential rotation.
+
 ## Deployment security and privacy
 
 See the [deployment checklist](docs/SECURITY.md) for response headers, CSP,
