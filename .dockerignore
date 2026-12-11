@@ -1,0 +1,33 @@
+# Only send the inputs needed for a production build.
+**
+!package.json
+!package-lock.json
+!next.config.ts
+!postcss.config.mjs
+!tsconfig.json
+!src/
+!src/**
+!content/
+!content/**
+!messages/
+!messages/**
+!public/
+!public/**
+
+# Exclude local configuration and credential files even in allowed directories.
+**/.env*
+**/*.env
+**/*.env.*
+**/.npmrc
+**/.netrc
+**/.git
+**/.git-credentials
+**/.aws
+**/.ssh
+**/secrets
+**/credentials
+**/credentials.json
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx

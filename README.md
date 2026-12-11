@@ -61,6 +61,43 @@ published routes receive canonical URLs and English/German alternates, appear
 in the sitemap, and use the approved origin for their Open Graph URLs. Pending
 legal pages remain `noindex`, and draft projects are excluded from the sitemap.
 
+## Docker deployment
+
+The target host is Ubuntu 24.04 on `linux/amd64` with Docker 29, Docker Compose,
+2 vCPU and 4 GB RAM. The image builds with Node.js 22 and serves the Next.js
+standalone output as an unprivileged user. Compose limits the running service
+to 512 MiB and restarts it unless it was deliberately stopped. Its HTTP health
+check requests `/en` inside the container.
+
+From the repository root, build and start a deployment with indexing disabled.
+
+```sh
+SITE_INDEXING_ENABLED=false docker compose up --build --wait
+docker compose ps
+curl -fsS http://127.0.0.1:3100/en > /dev/null
+```
+
+The host port is bound to `127.0.0.1:3100`. Point the host's HTTPS reverse proxy
+at `http://127.0.0.1:3100` when serving the site publicly.
+
+For configured builds, export the public contact and indexing variables above
+or put them in a dedicated local `.env.docker` file. Leave
+`SITE_INDEXING_ENABLED` unset or set it to `false` for previews. To opt in,
+set it to `true` and supply the approved `SITE_ORIGIN`. Compose reads these
+values for build arguments. Rebuild and recreate the container when a value
+changes.
+
+```sh
+docker compose --env-file .env.docker up --build --wait
+```
+
+Use only public values in these arguments. The Docker context includes only
+production build inputs and excludes environment files and common credential
+files. Keep private files outside the application source and asset directories.
+
+Use `docker compose logs -f web` to follow logs and `docker compose down` to
+stop and remove the service.
+
 ## Deployment security and privacy
 
 See the [deployment checklist](docs/SECURITY.md) for response headers, CSP,
@@ -98,6 +135,11 @@ and build checks, then installs Chromium with its system dependencies and
 runs the smoke suite.
 CI checks both indexing modes and uses reserved test domains for the configured
 contact links.
+
+A separate Docker job builds and starts the Compose service in both indexing
+modes. It checks container health, the runtime user, the memory and restart
+settings, the loopback binding, localized pages, a static asset, and the rendered
+SEO and contact settings.
 
 ## Project layout
 
