@@ -12,14 +12,14 @@ The site should communicate technical competence, direct collaboration with an i
 ## 2. Audience and positioning
 
 Confirmed by the owner:
-- Potential clients include SMEs, startups and larger companies seeking freelance or subcontracted development.
-- Target markets include Hungary and the DACH region.
+- Potential clients include individuals, SMEs, startups and larger companies. Business projects may include subcontracted development.
+- Target markets are Germany, the broader DACH region and Hungary.
+- Clients work directly with the developer, primarily remotely, with personal meetings by arrangement.
 - Static Affairs is a personal freelancer brand, not an agency.
 - All three service areas are equally relevant.
 
 Recommended launch focus (to validate through real inquiries):
 - Prioritize SMEs and startups in messaging; remain open to larger-company subcontracting.
-- Prioritize Germany and the broader German-speaking market for initial outreach, with Hungary as a parallel secondary market.
 - Communicate in terms of customer problems and outcomes rather than a list of programming tools.
 
 Suggested positioning, not final public copy: “Independent Software Engineering — Custom software, intelligent automation and connected systems.”
@@ -49,7 +49,7 @@ A simple external booking link is the preferred MVP approach. The provider, avai
 ## 5. Information architecture
 
 Recommended homepage structure (subject to owner approval):
-1. Navigation: brand, Services, Work when projects are published, About, Contact, language switcher.
+1. Navigation: brand, Services, Work when projects are published, Approach, About, Contact, language switcher.
 2. Hero: business positioning, concise value proposition and primary CTA.
 3. Services: three core offerings and the problems they address.
 4. Selected Work: relevant, genuine project examples and case-study links when approved projects exist.
@@ -109,12 +109,11 @@ Both launch languages should provide equivalent core content and localized metad
 
 ## 10. Open product decisions and inputs
 
-- Confirm initial market emphasis.
 - Confirm homepage ordering, positioning and final CTA wording.
 - Choose the booking provider and configure availability before enabling booking. Verify the provider's terms and privacy implications before enabling it.
 - Supply actual business/legal identity, domain, business email and professional profile URLs; keep sensitive or non-public details out of the repository.
 - Supply service copy, real project inventory, publishable assets and permissions for any client material.
-- Decide whether a portrait and specific academic/technical details should appear publicly.
+- Decide whether to publish a portrait later.
 - Document detailed design requirements separately.
 - Select business-appropriate hosting and budget before deployment.
 - Decide whether and when an AI assistant would provide real business value after MVP.

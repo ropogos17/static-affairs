@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { About } from "@/components/sections/about";
+import { EngineeringApproach } from "@/components/sections/engineering-approach";
 import { HomeHero } from "@/components/sections/home-hero";
 import { Services } from "@/components/sections/services";
 import { dictionaries, getLocale } from "./dictionaries";
@@ -13,21 +15,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const { hero, services, about, contact } = dictionaries[await getLocale()];
+  const { hero, services, approach, about, contact } = dictionaries[await getLocale()];
 
   return (
-    <div className="page-container wrap-anywhere [&:lang(de)]:hyphens-auto">
+    <div className="page-container @container wrap-anywhere [&:lang(de)]:hyphens-auto">
       <HomeHero hero={hero} />
       <Services services={services} />
-      <section
-        id="about"
-        aria-labelledby="about-title"
-        tabIndex={-1}
-        className="scroll-mt-4 border-t border-border-subtle py-14 lg:py-24"
-      >
-        <h2 id="about-title">{about.title}</h2>
-        <p className="mt-4 max-w-prose">{about.description}</p>
-      </section>
+      <EngineeringApproach approach={approach} />
+      <About about={about} />
       <section
         id="contact"
         aria-labelledby="contact-title"

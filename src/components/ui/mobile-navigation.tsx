@@ -100,7 +100,7 @@ export function MobileNavigation({ label, children }: { label: string; children:
         aria-expanded={expanded}
         aria-controls="mobile-navigation"
         onClick={() => setExpanded((open) => !open)}
-        className="group inline-grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-md border border-border-control text-foreground hover:bg-surface-muted aria-expanded:bg-surface-tint md:hidden noscript:hidden"
+        className="group inline-grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-md border border-border-control text-foreground hover:bg-surface-muted aria-expanded:bg-surface-tint noscript:hidden header-wide:hidden"
       >
         <span aria-hidden="true" className="relative size-[20px]">
           <span className="absolute inset-x-0 top-[6px] h-[2px] rounded-full bg-current group-aria-expanded:top-[9px] group-aria-expanded:rotate-45" />
@@ -116,7 +116,7 @@ export function MobileNavigation({ label, children }: { label: string; children:
             setExpanded(false);
           }
         }}
-        className="basis-full border-t border-border-subtle pt-[8px] md:hidden"
+        className="basis-full border-t border-border-subtle pt-[8px] header-wide:hidden"
       >
         {children}
       </div>

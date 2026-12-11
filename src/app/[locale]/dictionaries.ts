@@ -25,7 +25,20 @@ export type Dictionary = {
     heading: string;
     items: Record<"web" | "automation" | "backend", { title: string; description: string }>;
   };
-  about: { title: string; description: string };
+  approach: {
+    title: string;
+    eyebrow: string;
+    heading: string;
+    stages: Record<"discuss" | "plan" | "develop" | "deliver", { title: string; description: string }>;
+    support: { title: string; description: string };
+  };
+  about: {
+    title: string;
+    heading: string;
+    description: string;
+    details: Record<"location" | "collaboration" | "languages" | "education", { label: string; value: string }>;
+    technologies: string;
+  };
   contact: { title: string; description: string };
 };
 

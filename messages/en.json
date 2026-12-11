@@ -30,9 +30,44 @@
       }
     }
   },
+  "approach": {
+    "title": "Approach",
+    "eyebrow": "How I work",
+    "heading": "From first conversation to delivery.",
+    "stages": {
+      "discuss": {
+        "title": "Discuss",
+        "description": "We talk through your idea, requirements and goals."
+      },
+      "plan": {
+        "title": "Plan",
+        "description": "I define the scope, propose a solution and prepare a quote for your project."
+      },
+      "develop": {
+        "title": "Develop",
+        "description": "I build the solution and share progress along the way."
+      },
+      "deliver": {
+        "title": "Deliver",
+        "description": "I test the software, document it as appropriate and hand it over."
+      }
+    },
+    "support": {
+      "title": "Maintenance & ongoing support",
+      "description": "Updates, fixes and further development can be agreed separately."
+    }
+  },
   "about": {
     "title": "About",
-    "description": "I work independently as a freelance software developer."
+    "heading": "The developer behind Static Affairs.",
+    "description": "I’m an independent software developer based in Munich and an Informatics student at the Technical University of Munich. Through Static Affairs, I work directly with businesses and individuals on custom software projects.",
+    "details": {
+      "location": { "label": "Based in", "value": "Munich, Germany" },
+      "collaboration": { "label": "Collaboration", "value": "Remote-first · personal meetings by arrangement" },
+      "languages": { "label": "Languages", "value": "German · English · Hungarian" },
+      "education": { "label": "Education", "value": "TUM · B.Sc. Informatics (in progress)" }
+    },
+    "technologies": "Selected technologies"
   },
   "contact": {
     "title": "Contact",

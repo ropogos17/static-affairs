@@ -18,6 +18,12 @@ test.describe("mobile section links without JavaScript", () => {
     await navigation.getByRole("link", { name: "Leistungen" }).click();
     await expect(page).toHaveURL("/de#services");
     await expect(page.getByRole("heading", { name: "Wobei ich Sie unterstützen kann.", level: 2 })).toBeInViewport();
+
+    await navigation.getByRole("link", { name: "Arbeitsweise", exact: true }).click();
+    await expect(page).toHaveURL("/de#approach");
+    const approach = page.getByRole("region", { name: "So arbeite ich" });
+    await expect(approach).toBeFocused();
+    await expect(approach.getByRole("heading", { level: 2 })).toBeInViewport();
   });
 });
 
@@ -28,6 +34,7 @@ for (const {
   skipLabel,
   languageLabel,
   sections,
+  approachLabel,
   heroLinks,
   otherLocale,
   otherLanguage,
@@ -38,7 +45,8 @@ for (const {
     menuLabel: "Menu",
     skipLabel: "Skip to main content",
     languageLabel: "Language",
-    sections: ["Services", "About", "Contact"],
+    sections: ["Services", "Approach", "About", "Contact"],
+    approachLabel: "How I work",
     heroLinks: ["Discuss your project", "Explore services"],
     otherLocale: "de",
     otherLanguage: "Deutsch",
@@ -49,7 +57,8 @@ for (const {
     menuLabel: "Menü",
     skipLabel: "Zum Hauptinhalt springen",
     languageLabel: "Sprache",
-    sections: ["Leistungen", "Über mich", "Kontakt"],
+    sections: ["Leistungen", "Arbeitsweise", "Über mich", "Kontakt"],
+    approachLabel: "So arbeite ich",
     heroLinks: ["Projekt besprechen", "Leistungen entdecken"],
     otherLocale: "en",
     otherLanguage: "English",
@@ -69,12 +78,15 @@ for (const {
     await expect(navigation.getByRole("link")).toHaveText(sections);
     await expect(page.getByRole("button", { name: menuLabel })).toHaveCount(0);
 
-    for (const [index, hash] of ["services", "about", "contact"].entries()) {
+    for (const [index, hash] of ["services", "approach", "about", "contact"].entries()) {
       const link = navigation.getByRole("link", { name: sections[index], exact: true });
       await expect(link).toHaveAttribute("href", `/${locale}#${hash}`);
       await link.click();
       await expect(page).toHaveURL(`/${locale}#${hash}`);
-      const section = page.getByRole("region", { name: sections[index], exact: true });
+      const section = page.getByRole("region", {
+        name: hash === "approach" ? approachLabel : sections[index],
+        exact: true,
+      });
       await expect(section).toBeFocused();
       await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
     }
@@ -160,13 +172,25 @@ for (const {
     const destination = page.getByRole("region", { name: sections[0], exact: true });
     await expectVisibleFocus(destination);
     await expect(destination.getByRole("heading", { level: 2 })).toBeInViewport();
+
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expectVisibleFocus(navigation.getByRole("link", { name: sections[1], exact: true }));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(`/${locale}#approach`);
+    await expect(panel).toBeHidden();
+    const approach = page.getByRole("region", { name: approachLabel, exact: true });
+    await expectVisibleFocus(approach);
+    await expect(approach.getByRole("heading", { level: 2 })).toBeInViewport();
   });
 
   test(`/${locale} hero actions reach the existing sections by keyboard`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const main = page.getByRole("main");
     for (const [index, hash, section] of [
-      [0, "contact", sections[2]],
+      [0, "contact", sections[3]],
       [1, "services", sections[0]],
     ] as const) {
       await page.goto(`/${locale}`);
@@ -189,12 +213,13 @@ for (const {
   });
 
   test(`/${locale} hands off keyboard focus in both directions at the navigation breakpoint`, async ({ page }) => {
-    await page.setViewportSize({ width: 767, height: 900 });
+    const breakpoint = 880;
+    await page.setViewportSize({ width: breakpoint - 1, height: 900 });
     await page.goto(`/${locale}`);
 
     const toggle = page.getByRole("button", { name: menuLabel, exact: true });
     const navigation = page.getByRole("navigation", { name: navigationLabel });
-    const [services, about] = sections.map((name) =>
+    const [services, approach, about] = sections.map((name) =>
       navigation.getByRole("link", { name, exact: true }),
     );
     const language = page.getByRole("navigation", { name: languageLabel })
@@ -203,42 +228,43 @@ for (const {
     await language.focus();
     await page.keyboard.press("Tab");
     await expectVisibleFocus(toggle);
-    await page.setViewportSize({ width: 768, height: 900 });
+    await page.setViewportSize({ width: breakpoint, height: 900 });
     await expectVisibleFocus(services);
 
-    await page.setViewportSize({ width: 767, height: 900 });
+    await page.setViewportSize({ width: breakpoint - 1, height: 900 });
     await expectVisibleFocus(toggle);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
-    await page.keyboard.press("Enter");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-    await expectVisibleFocus(about);
-    await page.setViewportSize({ width: 768, height: 900 });
-    await expectVisibleFocus(about);
-    await expect(page.locator("#mobile-navigation")).toHaveAttribute("hidden", "");
+    for (const [link, tabs] of [[approach, 2], [about, 3]] as const) {
+      await page.keyboard.press("Enter");
+      for (let tab = 0; tab < tabs; tab++) await page.keyboard.press("Tab");
+      await expectVisibleFocus(link);
+      await page.setViewportSize({ width: breakpoint, height: 900 });
+      await expectVisibleFocus(link);
+      await expect(page.locator("#mobile-navigation")).toHaveAttribute("hidden", "");
 
-    await page.setViewportSize({ width: 767, height: 900 });
-    await expectVisibleFocus(toggle);
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(navigation).toHaveCount(0);
+      await page.setViewportSize({ width: breakpoint - 1, height: 900 });
+      await expectVisibleFocus(toggle);
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(navigation).toHaveCount(0);
+    }
 
     await page.keyboard.press("Enter");
     await page.keyboard.press("Shift+Tab");
     await expectVisibleFocus(language);
-    await page.setViewportSize({ width: 768, height: 900 });
+    await page.setViewportSize({ width: breakpoint, height: 900 });
     await expect(page.locator("#mobile-navigation")).toHaveAttribute("hidden", "");
     await expectVisibleFocus(language);
-    await page.setViewportSize({ width: 767, height: 900 });
+    await page.setViewportSize({ width: breakpoint - 1, height: 900 });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expectVisibleFocus(language);
 
     const main = page.getByRole("main");
     await main.focus();
-    await page.setViewportSize({ width: 768, height: 900 });
+    await page.setViewportSize({ width: breakpoint, height: 900 });
     await expect(navigation).toBeVisible();
     await expect(main).toBeFocused();
-    await page.setViewportSize({ width: 767, height: 900 });
+    await page.setViewportSize({ width: breakpoint - 1, height: 900 });
     await expect(toggle).toBeVisible();
     await expect(main).toBeFocused();
   });
@@ -260,9 +286,9 @@ for (const {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
     await toggle.click();
-    await navigation.getByRole("link", { name: sections[2], exact: true }).click();
+    await navigation.getByRole("link", { name: sections[3], exact: true }).click();
     await expect(page).toHaveURL(`/${locale}#contact`);
-    const destination = page.getByRole("region", { name: sections[2], exact: true });
+    const destination = page.getByRole("region", { name: sections[3], exact: true });
     await expect(destination).toBeFocused();
     await expect(destination.getByRole("heading", { level: 2 })).toBeInViewport();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
