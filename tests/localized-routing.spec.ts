@@ -1,7 +1,8 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { getVisibleProjects } from "../content/projects";
 
-const hasVisibleWork = getVisibleProjects().length > 0;
+const visibleProjects = getVisibleProjects();
+const hasVisibleWork = visibleProjects.length > 0;
 
 async function expectUnclippedText(locator: Locator) {
   await expect(locator).toBeVisible();
@@ -219,7 +220,8 @@ test("the typography uses same-origin Geist Sans and Geist Mono without preloadi
 
   await page.goto("/en");
   await page.evaluate(() => document.fonts.ready);
-  expect(fontURLs).toHaveLength(1);
+  const homepageUsesMono = visibleProjects.slice(0, 3).some(({ technologies }) => technologies?.length);
+  expect(fontURLs).toHaveLength(homepageUsesMono ? 2 : 1);
   const loadedFamilies = await page.evaluate(async () => {
     const heading = document.querySelector("h1")!;
     const code = document.createElement("code");
@@ -248,7 +250,21 @@ test("the typography uses same-origin Geist Sans and Geist Mono without preloadi
   const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll(
     (links) => links.map((link) => (link as HTMLLinkElement).href),
   );
-  expect(preloads).toEqual([fontURLs[0]]);
+  // Resolve the heading font's source independently of the order of font requests.
+  const sansURL = await page.evaluate((sansFamily) => {
+    for (const sheet of document.styleSheets) {
+      for (const rule of sheet.cssRules) {
+        if (!(rule instanceof CSSFontFaceRule)) continue;
+        const family = rule.style.getPropertyValue("font-family").replaceAll(/['"]/g, "").trim();
+        if (family !== sansFamily) continue;
+        const source = rule.style.getPropertyValue("src").match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+        if (source) return new URL(source, sheet.href ?? document.baseURI).href;
+      }
+    }
+    return null;
+  }, loadedFamilies[0]);
+  expect(fontURLs).toContain(sansURL);
+  expect(preloads).toEqual([sansURL]);
   for (const url of fontURLs.map((value) => new URL(value))) {
     expect(url.origin).toBe(new URL(page.url()).origin);
     expect(url.pathname).toMatch(/\.woff2$/);
@@ -268,7 +284,11 @@ test.describe("language switching without JavaScript", () => {
     await expect(germanLink).toHaveAttribute("lang", "de");
     await expect(germanLink).toHaveAttribute("hreflang", "de");
 
-    for (const name of ["Skip to main content", "Static Affairs", "Services", "Approach", "About", "Contact"]) {
+    const englishTabOrder = [
+      "Skip to main content", "Static Affairs", "Services", ...(hasVisibleWork ? ["Work"] : []),
+      "Approach", "About", "Contact",
+    ];
+    for (const name of englishTabOrder) {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("banner").getByRole("link", { name, exact: true })).toBeFocused();
     }
@@ -293,10 +313,15 @@ test.describe("language switching without JavaScript", () => {
     await expect(returnLink).toHaveAttribute("lang", "en");
     await expect(returnLink).toHaveAttribute("hreflang", "en");
 
-    for (const name of ["Zum Hauptinhalt springen", "Static Affairs", "Leistungen", "Arbeitsweise", "Über mich", "Kontakt", "English"]) {
+    const germanTabOrder = [
+      "Zum Hauptinhalt springen", "Static Affairs", "Leistungen", ...(hasVisibleWork ? ["Projekte"] : []),
+      "Arbeitsweise", "Über mich", "Kontakt",
+    ];
+    for (const name of germanTabOrder) {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("banner").getByRole("link", { name, exact: true })).toBeFocused();
     }
+    await page.keyboard.press("Tab");
     await expect(returnLink).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL("/en");
