@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { getVisibleProjects } from "../content/projects";
 
-const hasPublishedWork = getVisibleProjects("production").length > 0;
+const hasVisibleWork = getVisibleProjects().length > 0;
 
 async function expectVisibleFocus(locator: Locator) {
   await expect(locator).toBeFocused();
@@ -70,7 +70,7 @@ for (const {
     otherLanguage: "English",
   },
 ]) {
-  const navigationNames = hasPublishedWork
+  const navigationNames = hasVisibleWork
     ? [sections[0], workName, ...sections.slice(1)]
     : sections;
 

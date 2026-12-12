@@ -2,6 +2,7 @@ type PublicConfig = {
   bookingUrl?: string;
   contactEmail?: string;
   indexingOrigin?: string;
+  showDraftProjects: boolean;
 };
 
 const domainName = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
@@ -45,8 +46,14 @@ export function getIndexingOrigin(env: NodeJS.ProcessEnv): string | undefined {
   return getPublicHttpsUrl(value)?.origin;
 }
 
+export function shouldShowDraftProjects(env: NodeJS.ProcessEnv): boolean {
+  return env.SITE_INDEXING_ENABLED !== "true" &&
+    (env.NODE_ENV === "development" || env.SITE_SHOW_DRAFT_PROJECTS === "true");
+}
+
 export const publicConfig: PublicConfig = {
   indexingOrigin: getIndexingOrigin(process.env),
+  showDraftProjects: shouldShowDraftProjects(process.env),
   bookingUrl: getPublicHttpsUrl(process.env.NEXT_PUBLIC_BOOKING_URL)?.href,
   contactEmail: getPublicContactEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
 };

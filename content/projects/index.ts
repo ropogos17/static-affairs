@@ -1,4 +1,5 @@
 import type { Locale } from "@/app/[locale]/dictionaries";
+import { publicConfig } from "../../src/config/public";
 
 type LocalizedText = Record<Locale, string>;
 
@@ -60,6 +61,6 @@ export function getPublishedProjects(): readonly Project[] {
   return projects.filter(({ publication }) => publication === "published");
 }
 
-export function getVisibleProjects(environment = process.env.NODE_ENV): readonly Project[] {
-  return environment === "development" ? projects : getPublishedProjects();
+export function getVisibleProjects(): readonly Project[] {
+  return publicConfig.showDraftProjects ? projects : getPublishedProjects();
 }
