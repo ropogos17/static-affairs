@@ -36,10 +36,10 @@ browser acceptance criteria, and [AGENTS.md](../AGENTS.md) for repository conven
   locale. Preserve the current page when a translation exists. For an
   untranslated case study, keep the requested locale's navigation, show a
   localized notice, and mark the original article with its own `lang`.
-- Defer project routes, content schemas and loaders until publishable work is
-  available. Start with repository-local content under `content/projects/`
-  and approved media under `public/projects/`. Hide work links and sections
-  until there is approved material to publish.
+- Keep project content under `content/projects/` and approved media under
+  `public/projects/`. Use the same visible project set for Work links, sections,
+  route generation, and detail lookup. Hide Work links and sections when no
+  projects are visible.
 
 ## Contact, configuration and indexing
 
@@ -59,6 +59,10 @@ browser acceptance criteria, and [AGENTS.md](../AGENTS.md) for repository conven
   keep it readable by crawlers. Skip the production sitemap and canonical
   generation in previews and when the approved origin is unavailable.
   Verify the indexing policy on preview and production deployments.
+- Prerender drafts in production mode only when the build opts in via
+  `SITE_SHOW_DRAFT_PROJECTS=true` and `SITE_INDEXING_ENABLED` is unset or
+  disabled. Keep draft detail pages non-indexable and exclude them from the
+  sitemap. Caddy enforces access protection on the preview host.
 
 ## Verification
 

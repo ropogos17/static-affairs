@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { getVisibleProjects } from "../content/projects";
+import { getPublishedProjects, getVisibleProjects } from "../content/projects";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import { getIndexingOrigin } from "../src/config/public";
 
 const origin = getIndexingOrigin({ ...process.env, NODE_ENV: "production" });
-const published = getVisibleProjects("production");
+const published = getPublishedProjects();
+const visible = getVisibleProjects();
 const locales = ["en", "de"] as const;
 const messages = { en, de };
 const openGraphLocales = { en: "en_US", de: "de_DE" };
@@ -44,19 +45,27 @@ test("indexing requires an explicit production opt-in and a valid origin", () =>
 
 for (const locale of locales) {
   const { homeDescription, work } = messages[locale];
-  const routes = [{ path: "", title: `Static Affairs | ${homeDescription}`, description: homeDescription }];
-  if (published.length > 0) {
-    routes.push({ path: "/work", title: `${work.title} | Static Affairs`, description: work.description });
-    for (const project of published) {
+  const routes = [{
+    path: "", title: `Static Affairs | ${homeDescription}`, description: homeDescription, indexable: true,
+  }];
+  if (visible.length > 0) {
+    routes.push({
+      path: "/work",
+      title: `${work.title} | Static Affairs`,
+      description: work.description,
+      indexable: published.length > 0,
+    });
+    for (const project of visible) {
       routes.push({
         path: `/work/${project.slug}`,
         title: `${project.title} | ${work.title} | Static Affairs`,
         description: project.description?.[locale] ?? `${project.category[locale]} · ${work.status[project.status]}`,
+        indexable: project.publication === "published",
       });
     }
   }
 
-  for (const { path, title, description } of routes) {
+  for (const { path, title, description, indexable } of routes) {
     test(`/${locale}${path} serves localized metadata and follows the deployment indexing policy`, async ({ page }) => {
       await page.goto(`/${locale}${path}?source=seo-test`);
       const head = page.locator("head");
@@ -73,7 +82,7 @@ for (const locale of locales) {
       const alternates = head.locator('link[rel="alternate"][hreflang]');
       const ogUrl = head.locator('meta[property="og:url"]');
       const robots = head.locator('meta[name="robots"]');
-      if (origin) {
+      if (origin && indexable) {
         await expect(robots).toHaveAttribute("content", /^index\b/);
         await expect(canonical).toHaveAttribute("href", `${origin}/${locale}${path}`);
         await expect(ogUrl).toHaveAttribute("content", `${origin}/${locale}${path}`);

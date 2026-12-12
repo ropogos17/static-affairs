@@ -18,9 +18,23 @@ Open [localhost:3000](http://localhost:3000) to load the English homepage, or
 
 Edit the project records in `content/projects/index.ts`. All four initial
 entries are drafts and appear in Selected Work and the localized Work pages
-when running `npm run dev`. Set an entry’s `publication` to `"published"`
-after approval, then rebuild to include it in production. Project completion
-status is tracked independently.
+when running `npm run dev` with indexing disabled. Set an entry’s
+`publication` to `"published"` after approval, then rebuild to include it in
+production. Project completion status is tracked independently.
+
+For a protected preview, set `SITE_SHOW_DRAFT_PROJECTS=true` when building
+and leave `SITE_INDEXING_ENABLED` unset or set it to `false`. Production-mode
+builds default to hiding drafts. The exact value `true` for
+`SITE_INDEXING_ENABLED` always hides drafts, even with an invalid or missing
+`SITE_ORIGIN`. Rebuild to change visibility.
+
+Preview builds include drafts in Selected Work, Work navigation, and the
+localized Work overview and detail routes. The preview pages emit `noindex`
+and omit canonicals and language alternate metadata. Draft URLs are always
+excluded from the sitemap. Caddy provides access protection for the preview
+host. The visibility flag controls which pages the build includes, and
+`noindex` tells crawlers to exclude those pages from search results. Neither
+setting authenticates visitors.
 
 Descriptions and link labels can be supplied in English and German. Add
 approved images under `public/projects/` with their dimensions and localized
@@ -80,12 +94,10 @@ curl -fsS http://127.0.0.1:3100/en > /dev/null
 The host port is bound to `127.0.0.1:3100`. Point the host's HTTPS reverse proxy
 at `http://127.0.0.1:3100` when serving the site publicly.
 
-For configured builds, export the public contact and indexing variables above
-or put them in a dedicated local `.env.docker` file. Leave
-`SITE_INDEXING_ENABLED` unset or set it to `false` for previews. To opt in,
-set it to `true` and supply the approved `SITE_ORIGIN`. Compose reads these
-values for build arguments. Rebuild and recreate the container when a value
-changes.
+For configured builds, export the public contact, indexing, and preview
+variables above or put them in a dedicated local `.env.docker` file. Compose
+passes these values as build arguments. Rebuild and recreate the container
+when a value changes.
 
 ```sh
 docker compose --env-file .env.docker up --build --wait
@@ -116,6 +128,7 @@ Set public build configuration in **Settings → Secrets and variables → Actio
 | `NEXT_PUBLIC_BOOKING_URL` | Set to the approved HTTPS booking URL to enable booking. |
 | `SITE_ORIGIN` | Required for indexing. Use the approved HTTPS origin. |
 | `SITE_INDEXING_ENABLED` | Defaults to `false`. Set to exactly `true` to opt in after approving the production origin. |
+| `SITE_SHOW_DRAFT_PROJECTS` | Defaults to `false`. Set to exactly `true` only when the release image will serve a Caddy-protected preview with indexing disabled. |
 
 These values are built into the image. A configuration change takes effect in
 the next image built with the updated variables.
@@ -165,7 +178,8 @@ Ubuntu and reads the Node.js version range from `package.json`. It caches npm
 downloads using `package-lock.json`, runs `npm ci` and the lint, typecheck,
 and build checks, then installs Chromium with its system dependencies and
 runs the smoke suite.
-CI checks both indexing modes and uses reserved test domains for the configured
+CI checks default draft hiding, opt-in draft previews, and indexing precedence
+when both flags are set. It uses reserved test domains for the configured
 contact links.
 
 The Docker job smoke-tests both indexing modes on pull requests. On `main`, it

@@ -32,15 +32,23 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Verify draft project preview
+        env:
+          SITE_INDEXING_ENABLED: "false"
+          SITE_SHOW_DRAFT_PROJECTS: "true"
+        run: |
+          npm run build
+          npm run test:e2e -- work.spec.ts seo.spec.ts site-navigation.spec.ts localized-routing.spec.ts
       - name: Verify indexing opt-in and configured contact states
         env:
           SITE_ORIGIN: https://static-affairs.example
           SITE_INDEXING_ENABLED: "true"
+          SITE_SHOW_DRAFT_PROJECTS: "true"
           NEXT_PUBLIC_CONTACT_EMAIL: hello+consultation@static-affairs.example
           NEXT_PUBLIC_BOOKING_URL: https://booking.example/intro
         run: |
           npm run build
-          npm run test:e2e -- seo.spec.ts footer-and-legal.spec.ts contact.spec.ts security.spec.ts
+          npm run test:e2e -- work.spec.ts seo.spec.ts footer-and-legal.spec.ts contact.spec.ts security.spec.ts
           for omitted in NEXT_PUBLIC_BOOKING_URL NEXT_PUBLIC_CONTACT_EMAIL; do
             env "$omitted=" npm run build
             env "$omitted=" npm run test:e2e -- contact.spec.ts
@@ -95,6 +103,7 @@ jobs:
       NEXT_PUBLIC_BOOKING_URL: ${{ vars.NEXT_PUBLIC_BOOKING_URL }}
       SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
       SITE_INDEXING_ENABLED: ${{ vars.SITE_INDEXING_ENABLED || 'false' }}
+      SITE_SHOW_DRAFT_PROJECTS: ${{ vars.SITE_SHOW_DRAFT_PROJECTS || 'false' }}
     outputs:
       digest: ${{ steps.push.outputs.digest }}
       image: ${{ steps.push.outputs.image }}

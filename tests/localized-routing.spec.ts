@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { getVisibleProjects } from "../content/projects";
 
-const hasPublishedWork = getVisibleProjects("production").length > 0;
+const hasVisibleWork = getVisibleProjects().length > 0;
 
 async function expectUnclippedText(locator: Locator) {
   await expect(locator).toBeVisible();
@@ -109,7 +109,7 @@ for (const {
     alternateLanguage: "English",
   },
 ]) {
-  const navigationNames = hasPublishedWork
+  const navigationNames = hasVisibleWork
     ? [sectionNames[0], workName, ...sectionNames.slice(1)]
     : sectionNames;
 
